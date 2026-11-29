@@ -35,7 +35,7 @@ final class MenuScene: BaseScene {
         ui.addChild(vibro)
 
         // Логотип
-        let logoY = h * 0.83
+        let logoY = h * 0.85
         let logoSize = min(78 * s, size.width / 4.6)
         let logo = SKLabelNode.make("LUMI", size: logoSize, color: Palette.sun, font: Fonts.title)
         logo.position = CGPoint(x: cx, y: logoY)
@@ -54,7 +54,7 @@ final class MenuScene: BaseScene {
         ui.addChild(tagline)
 
         // Герой и команда
-        heroCenter = CGPoint(x: cx, y: h * 0.6)
+        heroCenter = CGPoint(x: cx, y: h * 0.63)
         let lumi = Lumi()
         lumi.position = heroCenter
         lumi.setScale(Layout.scale * 2)
@@ -70,11 +70,11 @@ final class MenuScene: BaseScene {
         // Рекорд
         let record = SKLabelNode.make("🏆 \(save.bestScore)   🔥 ×\(save.bestCombo)   👹 \(save.bossesBeaten)",
                                       size: 15 * s, color: Palette.text, font: Fonts.bold)
-        record.position = CGPoint(x: cx, y: heroCenter.y - 78 * s)
+        record.position = CGPoint(x: cx, y: heroCenter.y - 62 * s)
         ui.addChild(record)
 
         // В бой
-        let playY = h * 0.38
+        let playY = h * 0.45
         let play = Button("В БОЙ!", icon: "⚔️", width: 270, height: 72, color: Palette.berry, fontSize: 30) { [weak self] in
             self?.play()
         }
@@ -82,28 +82,23 @@ final class MenuScene: BaseScene {
         play.run(.repeatForever(.sequence([.scale(to: 1.05, duration: 0.5), .scale(to: 1, duration: 0.5)])))
         ui.addChild(play)
 
-        // Задания дня
-        let board = save.missions
-        let cardWidth = Layout.contentWidth(size, max: 460)
-        let cardHeight = 112 * s
-        let card = Panel(size: CGSize(width: cardWidth, height: cardHeight), color: Palette.panel, stroke: Palette.sun, radius: 20)
-        card.position = CGPoint(x: cx, y: playY - 100 * s)
-        ui.addChild(card)
-        let cardTitle = SKLabelNode.make("📋 ЗАДАНИЯ ДНЯ", size: 13 * s, color: Palette.sun, font: Fonts.title)
-        cardTitle.position = CGPoint(x: 0, y: cardHeight / 2 - 16 * s)
-        card.addChild(cardTitle)
-        for (i, m) in board.list.enumerated() {
-            let progress = min(m.progress, m.target)
-            let text = m.done ? "✅ \(m.text)" : "\(m.icon) \(m.text)  \(progress)/\(m.target)"
-            let l = SKLabelNode.make(text, size: 13 * s, color: m.done ? Palette.mint : Palette.text, font: Fonts.body)
-            l.horizontalAlignmentMode = .left
-            l.position = CGPoint(x: -cardWidth / 2 + 16 * s, y: cardHeight / 2 - 40 * s - CGFloat(i) * 22 * s)
-            card.addChild(l)
-            let reward = SKLabelNode.make("+\(m.reward)✨", size: 12 * s, color: Palette.sun, font: Fonts.bold)
-            reward.horizontalAlignmentMode = .right
-            reward.position = CGPoint(x: cardWidth / 2 - 14 * s, y: l.position.y)
-            card.addChild(reward)
+        // Режимы
+        let modeWidth = min(170, (Layout.contentWidth(size, max: 420) / s - 12) / 2)
+        let city = Button("Неон-Сити", icon: "🏙", width: modeWidth, height: 56, color: Palette.sky, fontSize: 17) { [weak self] in
+            guard let self = self else { return }
+            SceneRouter.go(to: CityScene(size: self.size), from: self)
         }
+        city.position = CGPoint(x: cx - (modeWidth / 2 + 6) * s, y: playY - 80 * s)
+        ui.addChild(city)
+        let cube = Button("Кубоград", icon: "⛏", width: modeWidth, height: 56, color: Palette.mint, fontSize: 17) { [weak self] in
+            guard let self = self else { return }
+            SceneRouter.go(to: BlockWorldScene(size: self.size), from: self)
+        }
+        cube.position = CGPoint(x: cx + (modeWidth / 2 + 6) * s, y: playY - 80 * s)
+        ui.addChild(cube)
+        let modesHint = SKLabelNode.make("ОТКРЫТЫЙ МИР", size: 11 * s, color: Palette.textSoft, font: Fonts.main)
+        modesHint.position = CGPoint(x: cx, y: playY - 120 * s)
+        ui.addChild(modesHint)
 
         // Разделы
         let sections: [(String, String, SKColor, () -> Void)] = [
@@ -111,12 +106,13 @@ final class MenuScene: BaseScene {
             ("📖", "Сюжет", Palette.peach, { [weak self] in self?.open(BookScene.self) }),
             ("🤝", "Команда", Palette.pink, { [weak self] in self?.open(AlbumScene.self) }),
             ("🔧", "Прокачка", Palette.sun, { [weak self] in self?.open(WorkshopScene.self) }),
-            ("🎨", "Небо", Palette.sky, { [weak self] in self?.open(SkyCanvasScene.self) })
+            ("🎨", "Небо", Palette.sky, { [weak self] in self?.open(SkyCanvasScene.self) }),
+            ("📋", "Задания", Palette.berry, { [weak self] in self?.showMissions() })
         ]
         let rowWidth = Layout.contentWidth(size, max: 520)
         let stepX = rowWidth / CGFloat(sections.count)
         let diameter = min(64, stepX / s - 10)
-        let rowY = max(bottomY + 40 * s, card.position.y - cardHeight / 2 - 60 * s)
+        let rowY = max(bottomY + 40 * s, playY - 190 * s)
         for (i, item) in sections.enumerated() {
             let b = IconButton(icon: item.0, caption: item.1, diameter: diameter, color: item.2, action: item.3)
             b.position = CGPoint(x: cx - rowWidth / 2 + stepX * (CGFloat(i) + 0.5), y: rowY)
@@ -124,13 +120,67 @@ final class MenuScene: BaseScene {
         }
 
         if save.canClaimGift {
-            let gift = Button("Бонус дня", icon: "🎁", width: 170, height: 44, color: Palette.mint, fontSize: 15) { [weak self] in
+            let gift = Button("Бонус", icon: "🎁", width: 130, height: 40, color: Palette.mint, fontSize: 15) { [weak self] in
                 self?.claimGift()
             }
-            gift.position = CGPoint(x: cx, y: playY + 66 * s)
+            gift.position = CGPoint(x: insets.left + 100 * s, y: topY - 52 * s)
             gift.wiggleForever()
             ui.addChild(gift)
         }
+    }
+
+    private var modal: SKNode?
+
+    private func showMissions() {
+        modal?.removeFromParent()
+        let board = Save.shared.missions
+        let node = SKNode()
+        node.zPosition = Z.modal
+        let dim = SKSpriteNode(color: Palette.overlay, size: size)
+        dim.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        node.addChild(dim)
+        let width = Layout.contentWidth(size, max: 440)
+        let height = 300 * s
+        let panel = Panel(size: CGSize(width: width, height: height), color: Palette.panel, stroke: Palette.sun)
+        panel.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        node.addChild(panel)
+        let title = SKLabelNode.make("📋 ЗАДАНИЯ ДНЯ", size: 22 * s, color: Palette.sun, font: Fonts.main)
+        title.position = CGPoint(x: 0, y: height / 2 - 36 * s)
+        panel.addChild(title)
+        for (i, m) in board.list.enumerated() {
+            let y = height / 2 - 84 * s - CGFloat(i) * 46 * s
+            let progress = min(m.progress, m.target)
+            let line = SKLabelNode.make(m.done ? "✅ \(m.text)" : "\(m.icon) \(m.text)", size: 15 * s,
+                                        color: m.done ? Palette.mint : Palette.text, font: Fonts.main)
+            line.horizontalAlignmentMode = .left
+            line.position = CGPoint(x: -width / 2 + 18 * s, y: y + 8 * s)
+            panel.addChild(line)
+            let bar = ProgressBar(width: width - 120 * s, height: 8 * s, color: m.done ? Palette.mint : Palette.sun)
+            bar.setValue(CGFloat(progress) / CGFloat(max(1, m.target)))
+            bar.position = CGPoint(x: -60 * s + 18 * s, y: y - 12 * s)
+            panel.addChild(bar)
+            let reward = SKLabelNode.make("+\(m.reward)✨", size: 14 * s, color: Palette.sun, font: Fonts.main)
+            reward.horizontalAlignmentMode = .right
+            reward.position = CGPoint(x: width / 2 - 16 * s, y: y - 2 * s)
+            panel.addChild(reward)
+        }
+        let close = Button("Ок", width: 160, height: 48, color: Palette.lavender, fontSize: 18) { [weak self] in
+            self?.modal?.removeFromParent()
+            self?.modal = nil
+        }
+        close.position = CGPoint(x: 0, y: -height / 2 + 36 * s)
+        panel.addChild(close)
+        panel.popIn()
+        addChild(node)
+        modal = node
+    }
+
+    override func handleTap(at point: CGPoint) {
+        if let m = modal {
+            pressButton(at: point, inside: m)
+            return
+        }
+        super.handleTap(at: point)
     }
 
     private func play() {

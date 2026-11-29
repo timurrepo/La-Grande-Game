@@ -28,10 +28,12 @@ enum Z {
 // MARK: - Шрифты
 
 enum Fonts {
-    static let title = "AvenirNext-Heavy"
-    static let bold = "AvenirNext-Bold"
-    static let body = "AvenirNext-DemiBold"
-    static let regular = "AvenirNext-Medium"
+    /// Встроенный шрифт Proxima Nova Semibold (файл Resources/Fonts, подключён через UIAppFonts).
+    static let main = "ProximaNova-Semibold"
+    static let title = main
+    static let bold = main
+    static let body = main
+    static let regular = main
 }
 
 // MARK: - Математика
