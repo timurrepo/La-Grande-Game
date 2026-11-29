@@ -1,0 +1,71 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Выбрать Xcode 26.x
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version | tee versions.txt
+          xcodebuild -showsdks | grep iphoneos | tee -a versions.txt
+
+      - name: Установить XcodeGen
+        run: brew install xcodegen
+
+      - name: Сгенерировать проект
+        run: xcodegen generate
+
+      - name: Собрать (без подписи)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Lumi.xcodeproj \
+            -scheme Lumi \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log
+
+      - name: Отчёт об ошибках (ветка build-log)
+        if: always()
+        run: |
+          mkdir -p report
+          cp versions.txt report/ 2>/dev/null || true
+          grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" build.log | sort -u | head -300 > report/errors.txt || true
+          tail -60 build.log > report/tail.txt || true
+          cd report
+          git init -q -b build-log
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -qm "Build report ${GITHUB_RUN_ID}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" build-log
+
+      - name: Упаковать IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Lumi.app Payload/
+          /usr/libexec/PlistBuddy -c "Print :UIDesignRequiresCompatibility" Payload/Lumi.app/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" Payload/Lumi.app/Info.plist
+          zip -qry Lumi.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumi-ipa
+          path: Lumi.ipa
