@@ -16,7 +16,7 @@ final class Car: SKNode {
 
     let kind: Kind
     var heading: CGFloat = .pi / 2
-    var speed: CGFloat = 0
+    var carSpeed: CGFloat = 0
     var isPlayer = false
     var dir = 0
     var cruise: CGFloat
@@ -400,7 +400,7 @@ final class CityScene: ModeScene {
         car.position = p
         car.dir = d
         car.heading = headingFor(d)
-        car.speed = car.cruise
+        car.carSpeed = car.cruise
         car.syncRotation()
         world.addChild(car)
         cars.append(car)
@@ -596,7 +596,7 @@ final class CityScene: ModeScene {
         if let car = playerCar {
             car.isPlayer = false
             car.cruise = 0
-            car.speed = 0
+            car.carSpeed = 0
             playerCar = nil
             lumi.isHidden = false
             let side = CGPoint(x: cos(car.heading + .pi / 2), y: sin(car.heading + .pi / 2))
@@ -612,7 +612,7 @@ final class CityScene: ModeScene {
             toast("🚓 Полицейскую машину угнать не выйдет!")
             return
         }
-        if car.cruise > 0 && car.speed > 40 * s {
+        if car.cruise > 0 && car.carSpeed > 40 * s {
             wanted += 0.6
             toast("😱 Водитель: «Эй, это моя машина!»")
         }
@@ -675,10 +675,10 @@ final class CityScene: ModeScene {
         let focus = playerCar?.position ?? lumi.position
         var look = focus
         if let car = playerCar {
-            look = focus + CGPoint(x: cos(car.heading), y: sin(car.heading)) * (car.speed * 0.35)
+            look = focus + CGPoint(x: cos(car.heading), y: sin(car.heading)) * (car.carSpeed * 0.35)
         }
         cam.position = cam.position.lerp(to: look, min(1, d * 5))
-        let zoom = 1 + ((playerCar?.speed ?? 0) / (520 * s)).clamped(0, 1) * 0.35
+        let zoom = 1 + ((playerCar?.carSpeed ?? 0) / (520 * s)).clamped(0, 1) * 0.35
         cam.setScale(cam.xScale.lerp(to: zoom, min(1, d * 2)))
         hud.setScale(1 / cam.xScale)
 
@@ -730,26 +730,26 @@ final class CityScene: ModeScene {
             var diff = targetAngle - car.heading
             while diff > .pi { diff -= 2 * .pi }
             while diff < -.pi { diff += 2 * .pi }
-            let turnRate: CGFloat = 3.2 * (0.4 + 0.6 * min(1, car.speed / (200 * s)))
+            let turnRate: CGFloat = 3.2 * (0.4 + 0.6 * min(1, car.carSpeed / (200 * s)))
             car.heading += diff.clamped(-turnRate * d, turnRate * d)
-            car.speed = car.speed.lerp(to: maxSpeed * mag, min(1, d * 1.6))
+            car.carSpeed = car.carSpeed.lerp(to: maxSpeed * mag, min(1, d * 1.6))
         } else {
-            car.speed = car.speed.lerp(to: 0, min(1, d * 2.2))
+            car.carSpeed = car.carSpeed.lerp(to: 0, min(1, d * 2.2))
         }
         if nitroTimer > 0 {
-            car.speed = max(car.speed, maxSpeed * 0.9)
+            car.carSpeed = max(car.carSpeed, maxSpeed * 0.9)
             if Int.random(in: 0..<3) == 0 {
                 let back = car.position - CGPoint(x: cos(car.heading), y: sin(car.heading)) * (30 * s)
                 world.addChild(FX.burst(at: back, color: SKColor(hex: 0xFF7A2E), count: 4, power: 0.5))
             }
         }
-        var p = car.position + CGPoint(x: cos(car.heading), y: sin(car.heading)) * (car.speed * d)
+        var p = car.position + CGPoint(x: cos(car.heading), y: sin(car.heading)) * (car.carSpeed * d)
         if resolveObstacles(&p, radius: car.radius) {
-            if car.speed > 200 * s {
+            if car.carSpeed > 200 * s {
                 Haptics.bump()
                 world.addChild(Popups.floating("БУМ!", at: p, color: Palette.peach, size: 16))
             }
-            car.speed *= -0.25
+            car.carSpeed *= -0.25
         }
         car.position = p
         car.syncRotation()
@@ -811,10 +811,10 @@ final class CityScene: ModeScene {
             }
             let rel = lumi.position - car.position
             if rel.x * forward.x + rel.y * forward.y > 0 && rel.length < 70 * s && onFoot { blocked = true }
-            car.speed = car.speed.lerp(to: blocked ? 0 : car.cruise, min(1, d * 3))
+            car.carSpeed = car.carSpeed.lerp(to: blocked ? 0 : car.cruise, min(1, d * 3))
 
             let old = car.position
-            var p = old + forward * (car.speed * d)
+            var p = old + forward * (car.carSpeed * d)
             // Перекрёстки
             for i in 0...blocks {
                 let c = roadX(i)
@@ -871,11 +871,11 @@ final class CityScene: ModeScene {
             if let pc = playerCar, pc.position.distance(to: car.position) < pc.radius + car.radius {
                 let push = (car.position - pc.position).normalized
                 car.position = pc.position + push * (pc.radius + car.radius + 2)
-                if pc.speed > 150 * s {
+                if pc.carSpeed > 150 * s {
                     car.spin = CGFloat.rand(-8, 8)
                     wanted += 0.35
                     calmTimer = 0
-                    pc.speed *= 0.5
+                    pc.carSpeed *= 0.5
                     Haptics.bump()
                     world.addChild(FX.burst(at: car.position, color: .white, count: 10, power: 0.6))
                     world.addChild(Popups.floating(["БАМ!", "Эй!", "Ой-ой!"].randomElement() ?? "БАМ!", at: car.position,
@@ -898,9 +898,9 @@ final class CityScene: ModeScene {
         while diff < -.pi { diff += 2 * .pi }
         car.heading += diff.clamped(-2.4 * d, 2.4 * d)
         let top: CGFloat = (380 + 40 * min(wanted, 3)) * s
-        car.speed = car.speed.lerp(to: wanted > 0.5 ? top : 0, min(1, d * 1.2))
-        var p = car.position + CGPoint(x: cos(car.heading), y: sin(car.heading)) * (car.speed * d)
-        if resolveObstacles(&p, radius: car.radius) { car.speed *= 0.5 }
+        car.carSpeed = car.carSpeed.lerp(to: wanted > 0.5 ? top : 0, min(1, d * 1.2))
+        var p = car.position + CGPoint(x: cos(car.heading), y: sin(car.heading)) * (car.carSpeed * d)
+        if resolveObstacles(&p, radius: car.radius) { car.carSpeed *= 0.5 }
         car.position = p
         car.syncRotation()
         if wanted <= 0.5 && car.position.distance(to: target) > size.width {
@@ -923,7 +923,7 @@ final class CityScene: ModeScene {
             if resolveObstacles(&p, radius: 12 * s) { item.dir = item.dir * -1 }
             p.x = p.x.clamped(roadWidth, mapSize - roadWidth)
             p.y = p.y.clamped(roadWidth, mapSize - roadWidth)
-            if let car = playerCar, car.speed > 120 * s, car.position.distance(to: p) < car.radius + 16 * s {
+            if let car = playerCar, car.carSpeed > 120 * s, car.position.distance(to: p) < car.radius + 16 * s {
                 // Прохожий ловко отпрыгивает
                 let away = (p - car.position).normalized
                 p = p + away * (70 * s)
@@ -1009,7 +1009,7 @@ final class CityScene: ModeScene {
         cars.removeAll { $0.kind == .police }
         if let car = playerCar {
             car.isPlayer = false
-            car.speed = 0
+            car.carSpeed = 0
             car.cruise = 0
             playerCar = nil
             lumi.isHidden = false
