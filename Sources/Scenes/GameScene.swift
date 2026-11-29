@@ -63,7 +63,7 @@ final class GameScene: SKScene {
     private var touchOffset: CGPoint = .zero
     private var target: CGPoint?
 
-    private var bounds: CGRect { CGRect(origin: .zero, size: size) }
+    private var arena: CGRect { CGRect(origin: .zero, size: size) }
     private var insets: UIEdgeInsets { SafeArea.insets(view) }
 
     init(size: CGSize, startStep: Int) {
@@ -240,7 +240,7 @@ final class GameScene: SKScene {
 
         // Мир и сказочник
         background.update(dt: dt, scroll: scroll)
-        let out = director.update(dt: dt, meters: scroll / (10 * s), bounds: bounds,
+        let out = director.update(dt: dt, meters: scroll / (10 * s), bounds: arena,
                                   eventsAllowed: activeEvent == nil && drema == nil)
         for p in out.pickups { add(p) }
         for h in out.hazards { add(h) }
@@ -253,21 +253,21 @@ final class GameScene: SKScene {
         // Объекты
         let magnetBase: CGFloat = perk == .magnet ? 110 : 45
         let magnetRadius = (magnetTimer > 0 || rocketTimer > 0 ? 220 : magnetBase) * s
-        let ctx = ThingContext(lumiPosition: lumi.position, bounds: bounds, magnetRadius: magnetRadius, wind: wind)
+        let ctx = ThingContext(lumiPosition: lumi.position, bounds: arena, magnetRadius: magnetRadius, wind: wind)
         for p in pickups where !p.isGone {
             p.update(dt: dt, scroll: scroll, ctx: ctx)
-            if p.isOutside(bounds) {
+            if p.isOutside(arena) {
                 if case .key = p.kind { director.keyMissed() }
                 p.vanish(pop: false)
             }
         }
         for h in hazards where !h.isGone {
             h.update(dt: dt, scroll: scroll, ctx: ctx)
-            if h.isOutside(bounds) { h.vanish(pop: false) }
+            if h.isOutside(arena) { h.vanish(pop: false) }
         }
         for t in specials where !t.isGone {
             t.update(dt: dt, scroll: scroll, ctx: ctx)
-            if t.isOutside(bounds) { t.vanish(pop: false) }
+            if t.isOutside(arena) { t.vanish(pop: false) }
         }
 
         collide()
@@ -287,10 +287,10 @@ final class GameScene: SKScene {
 
     private func moveLumi(dt: TimeInterval) {
         let s = Layout.scale
-        let minX = bounds.minX + 24 * s
-        let maxX = bounds.maxX - 24 * s
-        let minY = bounds.minY + max(insets.bottom, 10) + 60 * s
-        let maxY = bounds.maxY * 0.62
+        let minX = arena.minX + 24 * s
+        let maxX = arena.maxX - 24 * s
+        let minY = arena.minY + max(insets.bottom, 10) + 60 * s
+        let maxY = arena.maxY * 0.62
         var pos = lumi.position
         let oldX = pos.x
         if let t = target {
@@ -533,7 +533,6 @@ final class GameScene: SKScene {
             streaks.emissionAngle = wind > 0 ? 0 : .pi
             streaks.particlePositionRange = CGVector(dx: 0, dy: size.height)
             streaks.position = CGPoint(x: wind > 0 ? -20 : size.width + 20, y: size.height / 2)
-            streaks.particleScaleX = 3
             streaks.particleScale = 0.3 * s
             streaks.particleAlpha = 0.5
             streaks.particleColor = .white
@@ -546,38 +545,38 @@ final class GameScene: SKScene {
             let colors = Palette.rainbow
             for i in 0..<18 {
                 let t = CGFloat(i) / 17
-                let x = bounds.minX + 40 * s + t * (bounds.width - 80 * s)
-                let y = bounds.maxY + 60 * s + sin(t * .pi) * 160 * s
+                let x = arena.minX + 40 * s + t * (arena.width - 80 * s)
+                let y = arena.maxY + 60 * s + sin(t * .pi) * 160 * s
                 let o = Pickup(kind: .orb(2), tint: colors[i % colors.count])
                 o.position = CGPoint(x: x, y: y)
                 add(o)
             }
         case .whale:
-            let w = Whale(fromLeft: Bool.random(), y: bounds.maxY * 0.55, bounds: bounds)
+            let w = Whale(fromLeft: Bool.random(), y: arena.maxY * 0.55, bounds: arena)
             add(w)
         case .nightfall:
             startNight()
         case .giftBox:
             let g = Pickup(kind: .gift, tint: Palette.pink)
-            g.position = CGPoint(x: bounds.midX, y: bounds.maxY + 50 * s)
+            g.position = CGPoint(x: arena.midX, y: arena.maxY + 50 * s)
             add(g)
         case .friendParade:
             let fromLeft = Bool.random()
             let pool = Friends.all.map { $0.emoji }
             for i in 0..<6 {
                 let p = Parader(emoji: pool.randomElement() ?? "🐰", fromLeft: fromLeft,
-                                y: bounds.maxY * CGFloat.rand(0.45, 0.85), bounds: bounds)
+                                y: arena.maxY * CGFloat.rand(0.45, 0.85), bounds: arena)
                 p.position.x += (fromLeft ? -1 : 1) * CGFloat(i) * 60 * s
                 add(p)
             }
             for i in 0..<8 {
                 let o = Pickup(kind: .orb(1), tint: Palette.pink)
-                o.position = CGPoint(x: bounds.minX + bounds.width * CGFloat(i + 1) / 9, y: bounds.maxY + 40 * s)
+                o.position = CGPoint(x: arena.minX + arena.width * CGFloat(i + 1) / 9, y: arena.maxY + 40 * s)
                 add(o)
             }
         case .bigOrb:
             let b = Pickup(kind: .bigOrb, tint: Palette.sun)
-            b.position = CGPoint(x: CGFloat.rand(bounds.minX + 80 * s, bounds.maxX - 80 * s), y: bounds.maxY + 60 * s)
+            b.position = CGPoint(x: CGFloat.rand(arena.minX + 80 * s, arena.maxX - 80 * s), y: arena.maxY + 60 * s)
             add(b)
         case .starfall, .sleepyRain:
             break
@@ -594,7 +593,7 @@ final class GameScene: SKScene {
             if eventTick > 0.13 {
                 eventTick = 0
                 let o = Pickup(kind: .orb(1), tint: Palette.rainbow.randomElement() ?? Palette.sun)
-                o.position = CGPoint(x: CGFloat.rand(bounds.minX + 30 * s, bounds.maxX - 30 * s), y: bounds.maxY + 20 * s)
+                o.position = CGPoint(x: CGFloat.rand(arena.minX + 30 * s, arena.maxX - 30 * s), y: arena.maxY + 20 * s)
                 o.velocity = CGVector(dx: CGFloat.rand(-40, 40) * s, dy: -160 * s)
                 add(o)
             }
@@ -602,7 +601,7 @@ final class GameScene: SKScene {
             if eventTick > 0.4 {
                 eventTick = 0
                 let drop = Hazard(kind: .drop, tint: director.world.accent)
-                drop.position = CGPoint(x: CGFloat.rand(bounds.minX + 30 * s, bounds.maxX - 30 * s), y: bounds.maxY + 20 * s)
+                drop.position = CGPoint(x: CGFloat.rand(arena.minX + 30 * s, arena.maxX - 30 * s), y: arena.maxY + 20 * s)
                 drop.velocity = CGVector(dx: 0, dy: -150 * s)
                 add(drop)
             }
@@ -632,8 +631,8 @@ final class GameScene: SKScene {
         darkness = dark
         for _ in 0..<12 {
             let o = Pickup(kind: .orb(2), tint: Palette.sun)
-            o.position = CGPoint(x: CGFloat.rand(bounds.minX + 40, bounds.maxX - 40),
-                                 y: CGFloat.rand(bounds.maxY, bounds.maxY * 1.8))
+            o.position = CGPoint(x: CGFloat.rand(arena.minX + 40, arena.maxX - 40),
+                                 y: CGFloat.rand(arena.maxY, arena.maxY * 1.8))
             add(o)
         }
     }
@@ -650,7 +649,7 @@ final class GameScene: SKScene {
         keysCollected = 0
         let playful = director.step >= Worlds.all.count
         let d = Drema(playful: playful)
-        d.position = CGPoint(x: bounds.midX, y: bounds.maxY + 140 * Layout.scale)
+        d.position = CGPoint(x: arena.midX, y: arena.maxY + 140 * Layout.scale)
         worldLayer.addChild(d)
         drema = d
         hud.showKeys(true)
@@ -660,16 +659,16 @@ final class GameScene: SKScene {
                                in: size, color: Palette.lavender))
         Haptics.warning()
         // Убираем тучки, чтобы встреча была честной и спокойной
-        for h in hazards where !h.isGone && h.position.y > bounds.maxY * 0.5 { h.calmDown() }
+        for h in hazards where !h.isGone && h.position.y > arena.maxY * 0.5 { h.calmDown() }
         if activeEvent == .nightfall { endNight() }
     }
 
     private func updateDrema(dt: TimeInterval) {
         guard let d = drema else { return }
-        d.update(dt: dt, bounds: bounds)
+        d.update(dt: dt, bounds: arena)
         guard d.hasArrived, !d.isLaughing else { return }
 
-        if let key = director.updateDrema(dt: dt, bounds: bounds, keysCollected: keysCollected) {
+        if let key = director.updateDrema(dt: dt, bounds: arena, keysCollected: keysCollected) {
             add(key)
         }
 
@@ -712,7 +711,7 @@ final class GameScene: SKScene {
         for i in 0..<12 {
             let a = CGFloat(i) / 12 * 2 * .pi
             let o = Pickup(kind: .orb(2), tint: Palette.rainbow[i % Palette.rainbow.count])
-            o.position = CGPoint(x: bounds.midX + cos(a) * 90 * s, y: bounds.maxY + 140 * s + sin(a) * 90 * s)
+            o.position = CGPoint(x: arena.midX + cos(a) * 90 * s, y: arena.maxY + 140 * s + sin(a) * 90 * s)
             add(o)
         }
 
