@@ -9,7 +9,7 @@ final class BookScene: BaseScene {
     private var reader: StoryOverlay?
 
     override func build() {
-        let contentTop = addHeader("Сказки", emoji: "📖")
+        let contentTop = addHeader("Сюжет", emoji: "📖")
         let save = Save.shared
         let opened = save.prologueSeen ? save.chaptersUnlocked : -1
         let count = max(1, opened + 2)
@@ -24,7 +24,7 @@ final class BookScene: BaseScene {
             let isOpen = number <= opened
             let y = visibleTop - rowHeight / 2 - CGFloat(i) * rowHeight
             let chapter = Story.chapter(number)
-            let title = isOpen ? chapter.title : "Глава ещё не открыта…"
+            let title = isOpen ? chapter.title : "Глава закрыта — пройди дальше"
             let color = isOpen ? (number % 2 == 0 ? Palette.peach : Palette.sky) : Palette.grey
             let b = Button(title, icon: isOpen ? "📗" : "🔒", width: width / s, height: 62, color: color, fontSize: 16) { [weak self] in
                 self?.openChapter(number, isOpen: isOpen)
@@ -34,7 +34,7 @@ final class BookScene: BaseScene {
         }
 
         if opened < 0 {
-            let hint = SKLabelNode.paragraph("Начни первый полёт — и сказка откроется!", size: 16 * s,
+            let hint = SKLabelNode.paragraph("Начни первый бой — и сюжет откроется!", size: 16 * s,
                                              width: width, color: Palette.textSoft, font: Fonts.body)
             hint.position = CGPoint(x: size.width / 2, y: size.height * 0.35)
             ui.addChild(hint)
@@ -43,12 +43,12 @@ final class BookScene: BaseScene {
 
     private func openChapter(_ number: Int, isOpen: Bool) {
         guard isOpen else {
-            toast("🔒 Эта сказка откроется в полёте!")
+            toast("🔒 Откроется, когда дойдёшь до этого мира")
             return
         }
-        let overlay = StoryOverlay(chapter: Story.chapter(number), size: size, finalButton: "Конец 💛") { [weak self] in
+        let overlay = StoryOverlay(chapter: Story.chapter(number), size: size, finalButton: "Закрыть") { [weak self] in
             self?.reader = nil
-            _ = Badges.check(lastRunDistance: 0)
+            _ = Badges.check()
         }
         addChild(overlay)
         reader = overlay

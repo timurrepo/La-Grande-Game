@@ -9,7 +9,7 @@ final class MapScene: BaseScene {
     private var marker: SKLabelNode?
 
     override func build() {
-        let contentTop = addHeader("Карта снов", emoji: "🗺")
+        let contentTop = addHeader("Карта миров", emoji: "🗺")
         let save = Save.shared
         let unlockedUpTo = save.bestWorldStep
         let total = max(Worlds.all.count, unlockedUpTo + 2)
@@ -61,7 +61,7 @@ final class MapScene: BaseScene {
             name.horizontalAlignmentMode = side > 0 ? .left : .right
             name.position = CGPoint(x: side * 58 * s, y: 8 * s)
             node.addChild(name)
-            let sub = SKLabelNode.make(dream > 1 ? "Сон \(dream)" : "Сон 1", size: 13 * s, color: Palette.textSoft, font: Fonts.body)
+            let sub = SKLabelNode.make("Круг \(dream) · босс \(Bosses.info(forStep: i).emoji)", size: 13 * s, color: Palette.textSoft, font: Fonts.body)
             sub.horizontalAlignmentMode = name.horizontalAlignmentMode
             sub.position = CGPoint(x: side * 58 * s, y: -14 * s)
             node.addChild(sub)
@@ -87,7 +87,7 @@ final class MapScene: BaseScene {
             }
         }
 
-        let hint = SKLabelNode.make("Нажми на мир, чтобы полететь", size: 14 * s, color: Palette.textSoft, font: Fonts.body)
+        let hint = SKLabelNode.make("Выбери мир для старта", size: 14 * s, color: Palette.textSoft, font: Fonts.body)
         hint.position = CGPoint(x: size.width / 2, y: bottomY - 8 * s)
         hint.zPosition = Z.hud
         ui.addChild(hint)
@@ -95,7 +95,7 @@ final class MapScene: BaseScene {
 
     private func start(at step: Int, open: Bool) {
         guard open else {
-            toast("🔒 Сначала рассмеши Дрёму в прошлом мире!")
+            toast("🔒 Сначала победи босса прошлого мира!")
             Haptics.warning()
             return
         }

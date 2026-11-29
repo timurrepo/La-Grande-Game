@@ -248,161 +248,256 @@ final class FriendTrail: SKNode {
 
 // MARK: - HUD
 
-final class GameHUD: SKNode {
-    private let lightBar: ProgressBar
-    private let sunIcon = SKLabelNode.emoji("☀️", size: 24)
-    private let distanceLabel = SKLabelNode.make("0 м", size: 22)
-    private let lightsLabel = SKLabelNode.make("✨ 0", size: 17)
-    private let friendsLabel = SKLabelNode.make("🐾 0", size: 17)
-    private let worldChip = SKNode()
-    private let worldLabel = SKLabelNode.make("", size: 14)
-    private let keysNode = SKNode()
-    private var keySlots: [SKShapeNode] = []
-    private let powersLabel = SKLabelNode.make("", size: 18)
-    private var pauseButton: IconButton!
-    private var lastDistance = -1
-    private var lastLights = -1
-    private var lastFriends = -1
-    private var lastPowers = ""
-    private var lowWarned = false
+/// Кнопка супер-удара с кольцом заряда.
+final class UltButton: SKNode {
+    private let base: SKShapeNode
+    private let ring = SKShapeNode()
+    private let icon = SKLabelNode.emoji("🌟", size: 30)
+    private let radius: CGFloat
+    private(set) var charge: CGFloat = 0
+    private let action: () -> Void
 
-    init(onPause: @escaping () -> Void) {
-        lightBar = ProgressBar(width: 150 * Layout.scale, height: 18 * Layout.scale, color: Palette.sun)
+    init(action: @escaping () -> Void) {
+        radius = 38 * Layout.scale
+        base = SKShapeNode(circleOfRadius: radius)
+        self.action = action
+        super.init()
+        base.fillColor = SKColor(white: 0, alpha: 0.35)
+        base.strokeColor = Palette.textFaint
+        base.lineWidth = 3
+        addChild(base)
+        ring.strokeColor = Palette.sun
+        ring.lineWidth = 6 * Layout.scale
+        ring.lineCap = .round
+        addChild(ring)
+        icon.fontSize = 32 * Layout.scale
+        addChild(icon)
+        setCharge(0)
+    }
+
+    required init?(coder aDecoder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    var isReady: Bool { charge >= 1 }
+
+    func setCharge(_ value: CGFloat) {
+        let old = charge
+        charge = value.clamped(0, 1)
+        let end = CGFloat.pi / 2 - charge * 2 * .pi
+        ring.path = charge > 0.001 ? Shapes.arc(radius: radius, from: end, to: .pi / 2) : nil
+        icon.alpha = isReady ? 1 : 0.4
+        if isReady && old < 1 {
+            base.fillColor = Palette.sun.withAlpha(0.4)
+            run(.repeatForever(.sequence([.scale(to: 1.12, duration: 0.3), .scale(to: 1, duration: 0.3)])), withKey: "ready")
+        } else if !isReady && old >= 1 {
+            base.fillColor = SKColor(white: 0, alpha: 0.35)
+            removeAction(forKey: "ready")
+            setScale(1)
+        }
+    }
+
+    func trigger() {
+        guard isReady else {
+            Haptics.tap()
+            return
+        }
+        action()
+    }
+
+    func contains(scenePoint p: CGPoint) -> Bool {
+        guard let parent = parent, let scene = scene else { return false }
+        let local = scene.convert(p, to: parent)
+        return local.distance(to: position) < radius * 1.3
+    }
+}
+
+final class GameHUD: SKNode {
+    private let hearts = SKNode()
+    private let scoreLabel = SKLabelNode.make("0", size: 32, font: Fonts.title)
+    private let comboLabel = SKLabelNode.make("", size: 22, color: Palette.sun, font: Fonts.title)
+    private let comboBar: ProgressBar
+    private let sparksLabel = SKLabelNode.make("✨ 0", size: 17)
+    private let distanceLabel = SKLabelNode.make("0 м", size: 14)
+    private let worldChip = SKNode()
+    private let worldLabel = SKLabelNode.make("", size: 13)
+    private let bossNode = SKNode()
+    private let bossLabel = SKLabelNode.make("", size: 15, color: Palette.berry, font: Fonts.title)
+    private let bossBar: ProgressBar
+    private let progressBar: ProgressBar
+    private let powersLabel = SKLabelNode.make("", size: 16)
+    private let dashLabel = SKLabelNode.make("💨", size: 26)
+    private var pauseButton: IconButton!
+    private(set) var ultButton: UltButton!
+    private var lastScore = -1
+    private var lastSparks = -1
+    private var lastCombo = -1
+    private var lastHearts = -1
+    private var lastMaxHearts = -1
+    private var lastPowers = ""
+    private var lastDistance = -1
+
+    init(onPause: @escaping () -> Void, onUlt: @escaping () -> Void) {
+        comboBar = ProgressBar(width: 110 * Layout.scale, height: 6 * Layout.scale, color: Palette.sun)
+        bossBar = ProgressBar(width: 260 * Layout.scale, height: 14 * Layout.scale, color: Palette.berry)
+        progressBar = ProgressBar(width: 200 * Layout.scale, height: 5 * Layout.scale, color: Palette.mint)
         super.init()
         zPosition = Z.hud
-        pauseButton = IconButton(icon: "⏸", caption: nil, diameter: 48, color: Palette.lavender, action: onPause)
+        pauseButton = IconButton(icon: "⏸", caption: nil, diameter: 46, color: Palette.lavender, action: onPause)
+        ultButton = UltButton(action: onUlt)
 
-        sunIcon.fontSize = 24 * Layout.scale
-        distanceLabel.fontSize = 24 * Layout.scale
-        distanceLabel.fontName = Fonts.title
-        lightsLabel.fontSize = 17 * Layout.scale
-        friendsLabel.fontSize = 17 * Layout.scale
-        worldLabel.fontSize = 14 * Layout.scale
-        powersLabel.fontSize = 18 * Layout.scale
-        lightsLabel.horizontalAlignmentMode = .left
-        friendsLabel.horizontalAlignmentMode = .right
+        let s = Layout.scale
+        scoreLabel.fontSize = 34 * s
+        comboLabel.fontSize = 22 * s
+        sparksLabel.fontSize = 17 * s
+        distanceLabel.fontSize = 13 * s
+        worldLabel.fontSize = 13 * s
+        bossLabel.fontSize = 15 * s
+        powersLabel.fontSize = 17 * s
+        dashLabel.fontSize = 26 * s
+        sparksLabel.horizontalAlignmentMode = .left
+        distanceLabel.horizontalAlignmentMode = .right
+        comboLabel.alpha = 0
+        comboBar.alpha = 0
 
-        let nodes: [SKNode] = [lightBar, sunIcon, distanceLabel, lightsLabel, friendsLabel, worldChip, keysNode, powersLabel, pauseButton]
+        let nodes: [SKNode] = [hearts, scoreLabel, comboLabel, comboBar, sparksLabel, distanceLabel, worldChip,
+                               bossNode, progressBar, powersLabel, dashLabel, pauseButton, ultButton]
         nodes.forEach { addChild($0) }
         worldChip.addChild(worldLabel)
-
-        for i in 0..<3 {
-            let slot = SKShapeNode(path: Shapes.star(points: 5, outer: 16 * Layout.scale, inner: 7 * Layout.scale))
-            slot.fillColor = Palette.textFaint
-            slot.strokeColor = Palette.textSoft
-            slot.lineWidth = 2
-            slot.position = CGPoint(x: CGFloat(i - 1) * 40 * Layout.scale, y: 0)
-            keysNode.addChild(slot)
-            keySlots.append(slot)
-        }
-        keysNode.isHidden = true
+        bossNode.addChild(bossLabel)
+        bossNode.addChild(bossBar)
+        bossLabel.position = CGPoint(x: 0, y: 18 * s)
+        bossNode.isHidden = true
     }
 
     required init?(coder aDecoder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func layout(size: CGSize, insets: UIEdgeInsets) {
         let s = Layout.scale
-        let top = size.height - max(insets.top, 16) - 28 * s
-        let left = insets.left + 18 * s
-        let right = size.width - insets.right - 18 * s
+        let top = size.height - max(insets.top, 16) - 26 * s
+        let left = insets.left + 16 * s
+        let right = size.width - insets.right - 16 * s
+        let bottom = max(insets.bottom, 10) + 16 * s
 
-        sunIcon.position = CGPoint(x: left + 12 * s, y: top)
-        lightBar.position = CGPoint(x: left + 32 * s + 75 * s, y: top)
-        pauseButton.position = CGPoint(x: right - 24 * s, y: top)
-        distanceLabel.position = CGPoint(x: (lightBar.position.x + 75 * s + pauseButton.position.x - 24 * s) / 2 + 10 * s, y: top)
-        if size.width < 360 { distanceLabel.position.y = top - 64 * s }
-
-        let row2 = top - 36 * s
-        lightsLabel.position = CGPoint(x: left, y: row2)
-        friendsLabel.position = CGPoint(x: right, y: row2)
-        worldChip.position = CGPoint(x: size.width / 2, y: row2)
-        keysNode.position = CGPoint(x: size.width / 2, y: row2 - 40 * s)
-        powersLabel.position = CGPoint(x: size.width / 2, y: max(insets.bottom, 12) + 22 * s)
+        hearts.position = CGPoint(x: left + 10 * s, y: top)
+        pauseButton.position = CGPoint(x: right - 23 * s, y: top)
+        scoreLabel.position = CGPoint(x: size.width / 2, y: top)
+        comboLabel.position = CGPoint(x: size.width / 2, y: top - 34 * s)
+        comboBar.position = CGPoint(x: size.width / 2, y: top - 52 * s)
+        sparksLabel.position = CGPoint(x: left, y: top - 34 * s)
+        distanceLabel.position = CGPoint(x: right, y: top - 34 * s)
+        worldChip.position = CGPoint(x: size.width / 2, y: top - 74 * s)
+        progressBar.position = CGPoint(x: size.width / 2, y: top - 94 * s)
+        bossNode.position = CGPoint(x: size.width / 2, y: top - 84 * s)
+        powersLabel.position = CGPoint(x: size.width / 2, y: bottom + 6 * s)
+        ultButton.position = CGPoint(x: right - 40 * s, y: bottom + 44 * s)
+        dashLabel.position = CGPoint(x: left + 22 * s, y: bottom + 30 * s)
     }
 
     func refreshTheme() {
-        distanceLabel.fontColor = Palette.text
-        lightsLabel.fontColor = Palette.text
-        friendsLabel.fontColor = Palette.text
+        scoreLabel.fontColor = Palette.text
+        sparksLabel.fontColor = Palette.text
+        distanceLabel.fontColor = Palette.textSoft
         worldLabel.fontColor = Palette.text
         powersLabel.fontColor = Palette.text
-        for slot in keySlots where slot.fillColor != SKColor(hex: 0xFFD84A) {
-            slot.fillColor = Palette.textFaint
-            slot.strokeColor = Palette.textSoft
+        let h = lastHearts
+        let m = lastMaxHearts
+        if m > 0 {
+            lastHearts = -1
+            setHearts(h, max: m)
         }
     }
 
-    func setWorld(_ world: World, dream: Int) {
-        worldLabel.text = dream > 1 ? "\(world.emoji) \(world.name) · сон \(dream)" : "\(world.emoji) \(world.name)"
+    func setWorld(_ world: World, loop: Int) {
+        worldLabel.text = loop > 1 ? "\(world.emoji) \(world.name) · круг \(loop)" : "\(world.emoji) \(world.name)"
         worldChip.children.filter { $0 !== worldLabel }.forEach { $0.removeFromParent() }
-        let w = worldLabel.frame.width + 26 * Layout.scale
-        let chip = SKShapeNode(rectOf: CGSize(width: w, height: 28 * Layout.scale), cornerRadius: 14 * Layout.scale)
+        let w = worldLabel.frame.width + 24 * Layout.scale
+        let chip = SKShapeNode(rectOf: CGSize(width: w, height: 26 * Layout.scale), cornerRadius: 13 * Layout.scale)
         chip.fillColor = world.accent.withAlpha(0.35)
         chip.strokeColor = world.accent
         chip.lineWidth = 2
         chip.zPosition = -1
         worldChip.addChild(chip)
-        worldChip.setScale(0.5)
-        worldChip.run(.sequence([.scale(to: 1.15, duration: 0.15), .scale(to: 1, duration: 0.1)]))
+        progressBar.setColor(world.accent)
     }
 
-    func setLight(_ value: CGFloat) {
-        lightBar.setValue(value)
-        let low = value < 0.25
-        lightBar.setColor(low ? Palette.peach : Palette.sun)
-        if low && !lowWarned {
-            lowWarned = true
-            sunIcon.run(.repeatForever(.sequence([.scale(to: 1.3, duration: 0.25), .scale(to: 1, duration: 0.25)])), withKey: "warn")
-        } else if !low && lowWarned {
-            lowWarned = false
-            sunIcon.removeAction(forKey: "warn")
-            sunIcon.setScale(1)
+    func setHearts(_ hp: Int, max maxHP: Int) {
+        guard hp != lastHearts || maxHP != lastMaxHearts else { return }
+        let lost = lastHearts > hp
+        lastHearts = hp
+        lastMaxHearts = maxHP
+        hearts.removeAllChildren()
+        for i in 0..<maxHP {
+            let h = SKLabelNode.emoji(i < hp ? "❤️" : "🖤", size: 22 * Layout.scale)
+            h.alpha = i < hp ? 1 : 0.45
+            h.position = CGPoint(x: CGFloat(i) * 26 * Layout.scale, y: 0)
+            hearts.addChild(h)
+        }
+        if lost {
+            hearts.run(.sequence([.scale(to: 1.35, duration: 0.07), .scale(to: 1, duration: 0.15)]))
         }
     }
 
-    func setDistance(_ meters: Int) {
-        guard meters != lastDistance else { return }
-        lastDistance = meters
-        distanceLabel.text = "\(meters) м"
+    func setScore(_ score: Int) {
+        guard score != lastScore else { return }
+        lastScore = score
+        scoreLabel.text = "\(score)"
     }
 
-    func setLights(_ count: Int) {
-        guard count != lastLights else { return }
-        lastLights = count
-        lightsLabel.text = "✨ \(count)"
+    func setSparks(_ n: Int) {
+        guard n != lastSparks else { return }
+        lastSparks = n
+        sparksLabel.text = "✨ \(n)"
     }
 
-    func setFriends(_ count: Int) {
-        guard count != lastFriends else { return }
-        if lastFriends >= 0 {
-            friendsLabel.run(.sequence([.scale(to: 1.4, duration: 0.1), .scale(to: 1, duration: 0.15)]))
-        }
-        lastFriends = count
-        friendsLabel.text = "🐾 \(count)"
+    func setDistance(_ m: Int) {
+        guard m != lastDistance else { return }
+        lastDistance = m
+        distanceLabel.text = "\(m) м"
     }
 
-    func showKeys(_ visible: Bool) {
-        keysNode.isHidden = !visible
-        if visible {
-            for slot in keySlots {
-                slot.fillColor = Palette.textFaint
-                slot.strokeColor = Palette.textSoft
+    func setCombo(_ combo: Int, multiplier: Int, fraction: CGFloat) {
+        let visible = combo >= 3 && fraction > 0
+        comboLabel.alpha = visible ? 1 : 0
+        comboBar.alpha = visible ? 1 : 0
+        comboBar.setValue(fraction)
+        if combo != lastCombo {
+            if combo > lastCombo && combo >= 3 {
+                comboLabel.removeAction(forKey: "pop")
+                comboLabel.run(.sequence([.scale(to: 1.35, duration: 0.05), .scale(to: 1, duration: 0.1)]), withKey: "pop")
             }
-            keysNode.setScale(0.3)
-            keysNode.run(.scale(to: 1, duration: 0.25))
+            lastCombo = combo
+            comboLabel.text = "КОМБО \(combo)  ×\(multiplier)"
+            let colors = [Palette.sun, Palette.peach, Palette.berry, Palette.lavender, Palette.sky]
+            comboLabel.fontColor = colors[min(colors.count - 1, multiplier / 2)]
         }
     }
 
-    func setKeys(_ count: Int) {
-        for (i, slot) in keySlots.enumerated() {
-            let filled = i < count
-            let wasFilled = slot.fillColor == SKColor(hex: 0xFFD84A)
-            slot.fillColor = filled ? SKColor(hex: 0xFFD84A) : Palette.textFaint
-            slot.strokeColor = filled ? SKColor(hex: 0xC98A00) : Palette.textSoft
-            if filled && !wasFilled {
-                slot.run(.sequence([.scale(to: 1.6, duration: 0.12), .scale(to: 1, duration: 0.15)]))
-            }
-        }
+    func setProgress(_ p: CGFloat) {
+        progressBar.setValue(p)
+    }
+
+    func showBoss(name: String) {
+        bossLabel.text = "👹 \(name)"
+        bossBar.setValue(1)
+        bossNode.isHidden = false
+        progressBar.isHidden = true
+        worldChip.isHidden = true
+        bossNode.setScale(0.3)
+        bossNode.run(.scale(to: 1, duration: 0.3))
+    }
+
+    func setBossHP(_ v: CGFloat) {
+        bossBar.setValue(v)
+    }
+
+    func hideBoss() {
+        bossNode.isHidden = true
+        progressBar.isHidden = false
+        worldChip.isHidden = false
+    }
+
+    func setDashReady(_ ready: Bool, fraction: CGFloat) {
+        dashLabel.alpha = ready ? 1 : 0.25 + 0.4 * fraction
+        dashLabel.setScale(ready ? 1 : 0.8)
     }
 
     func setPowers(_ text: String) {

@@ -13,11 +13,11 @@ final class AlbumScene: BaseScene {
     override func build() {
         modal?.removeFromParent()
         modal = nil
-        let contentTop = addHeader("Друзья", emoji: "🐾")
+        let contentTop = addHeader("Команда", emoji: "🤝")
         let width = Layout.contentWidth(size, max: 560)
 
         let tabY = contentTop - 14 * s
-        let friendsTab = Button("Зверята", icon: "🐰", width: 160, height: 46,
+        let friendsTab = Button("Союзники", icon: "🦊", width: 160, height: 46,
                                 color: tab == .friends ? Palette.pink : Palette.grey, fontSize: 16) { [weak self] in
             self?.tab = .friends
             self?.rebuild()
@@ -49,7 +49,7 @@ final class AlbumScene: BaseScene {
         let rows = Int(ceil(Double(Friends.all.count) / Double(columns)))
         let content = makeScroll(contentHeight: CGFloat(rows) * cellHeight + 70 * s, visibleTop: top, visibleBottom: bottomY)
 
-        let counter = SKLabelNode.make("Спасено: \(save.rescuedFriends.count) из \(Friends.all.count)", size: 15 * s,
+        let counter = SKLabelNode.make("В команде: \(save.rescuedFriends.count) из \(Friends.all.count)", size: 15 * s,
                                        color: Palette.textSoft, font: Fonts.bold)
         counter.position = CGPoint(x: size.width / 2, y: top - 16 * s)
         content.addChild(counter)
@@ -105,15 +105,15 @@ final class AlbumScene: BaseScene {
         face.run(.repeatForever(.sequence([.rotate(toAngle: 0.12, duration: 0.5), .rotate(toAngle: -0.12, duration: 0.5)])))
         panel.addChild(face)
 
-        let name = SKLabelNode.make(found ? f.name : "Кто же это?", size: 24 * s, color: Palette.text, font: Fonts.title)
+        let name = SKLabelNode.make(found ? f.name : "???", size: 24 * s, color: Palette.text, font: Fonts.title)
         name.position = CGPoint(x: 0, y: height / 2 - 145 * s)
         panel.addChild(name)
 
-        let home = SKLabelNode.make("\(world.emoji) Живёт: \(world.name)", size: 14 * s, color: Palette.textSoft, font: Fonts.body)
+        let home = SKLabelNode.make("\(world.emoji) Мир: \(world.name)", size: 14 * s, color: Palette.textSoft, font: Fonts.body)
         home.position = CGPoint(x: 0, y: height / 2 - 175 * s)
         panel.addChild(home)
 
-        let storyText = found ? f.story : "Этот зверёнок потерялся. Ищи его в пузыре в мире «\(world.name)»!"
+        let storyText = found ? f.story : "Заперт Графом в пузыре-ловушке. Ищи в мире «\(world.name)» и лопни пузырь!"
         let story = SKLabelNode.paragraph(storyText, size: 15 * s, width: width - 40 * s, color: Palette.text, font: Fonts.body)
         story.position = CGPoint(x: 0, y: 10 * s)
         panel.addChild(story)
@@ -124,11 +124,11 @@ final class AlbumScene: BaseScene {
             panel.addChild(perk)
 
             let isCompanion = Save.shared.companionID == f.id
-            let take = Button(isCompanion ? "Уже летит с тобой" : "Взять в полёт", icon: isCompanion ? "⭐" : "🤝",
+            let take = Button(isCompanion ? "Уже в отряде" : "Взять в бой", icon: isCompanion ? "⭐" : "🤝",
                               width: 260, height: 56, color: isCompanion ? Palette.grey : Palette.mint, fontSize: 18) { [weak self] in
                 Save.shared.companionID = f.id
                 Haptics.success()
-                self?.toast("\(f.emoji) \(f.name) полетит с тобой!")
+                self?.toast("\(f.emoji) \(f.name) идёт в бой!")
                 self?.rebuild()
             }
             take.isEnabled = !isCompanion

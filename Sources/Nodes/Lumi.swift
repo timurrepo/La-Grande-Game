@@ -241,6 +241,27 @@ final class Lumi: SKNode {
             e.particleRotationSpeed = 4
             e.particleScale = 0.6
             e.particleBirthRate = 30
+        case .fire:
+            e.particleTexture = TextureFactory.glow
+            e.particleBirthRate = 90
+            e.particleLifetime = 0.5
+            e.emissionAngleRange = 0.3
+            e.particleSpeed = 120
+            e.particleScale = 0.5
+            e.particleScaleSpeed = -0.8
+            let fire: [SKColor] = [SKColor(hex: 0xFFF3A0), SKColor(hex: 0xFFA030), SKColor(hex: 0xFF3B2E), SKColor(hex: 0x5A1A10)]
+            e.particleColorSequence = SKKeyframeSequence(keyframeValues: fire, times: [0, 0.3, 0.65, 1])
+            e.particleBlendMode = .add
+        case .lightning:
+            e.particleTexture = TextureFactory.square
+            e.particleBirthRate = 60
+            e.particleLifetime = 0.35
+            e.emissionAngleRange = 2.5
+            e.particleSpeed = 160
+            e.particleScale = 0.7
+            e.particleRotationRange = .pi
+            e.particleColor = SKColor(hex: 0x9FEFFF)
+            e.particleBlendMode = .add
         case .rainbow:
             e.particleTexture = TextureFactory.softDot
             e.particleBlendMode = .alpha

@@ -1,38 +1,29 @@
 //
 //  Friends.swift
-//  Двенадцать потерявшихся зверят. Каждого можно спасти, а потом взять с собой в полёт.
+//  Команда Люми: 12 союзников, которых Граф Скукотень запер в пузырях-ловушках.
+//  Спасённого союзника можно взять в забег — у каждого своя суперспособность.
 //
 
 import SpriteKit
 
 enum Perk {
-    case magnet        // огоньки притягиваются издалека
-    case luckyFinder   // иногда огонёк считается за два
-    case startShield   // полёт начинается с пузырём-щитом
-    case slowDrain     // свет тратится медленнее
-    case softHits      // тучки отнимают меньше света
-    case morePowers    // волшебные подарки встречаются чаще
-    case longPowers    // подарки действуют дольше
-    case starKeys      // ключики появляются быстрее
-    case bigStart      // полёт начинается с полным светом и ракетой
-    case friendFinder  // зверята в пузырях встречаются чаще
-    case nightVision   // в темноте вокруг Люми светлее
-    case secondWind    // будит Люми дважды за полёт
+    case sparkBonus, critChance, dashMaster, extraHeart, rapidFire, startShield
+    case heavyShots, ultCharger, revive, longPowers, magnet, bossHunter
 
     var text: String {
         switch self {
-        case .magnet: return "Огоньки сами летят к Люми"
-        case .luckyFinder: return "Иногда огонёк считается за два"
-        case .startShield: return "Полёт начинается с пузырём-щитом"
-        case .slowDrain: return "Свет Люми тратится медленнее"
-        case .softHits: return "Тучки почти не забирают свет"
-        case .morePowers: return "Волшебные подарки — чаще"
-        case .longPowers: return "Подарки работают дольше"
-        case .starKeys: return "Звёздные ключики — чаще"
-        case .bigStart: return "Старт с ракетой!"
-        case .friendFinder: return "Чаще встречаются зверята"
-        case .nightVision: return "В темноте светлее"
-        case .secondWind: return "Будит Люми дважды за полёт"
+        case .sparkBonus: return "+25% искр за забег"
+        case .critChance: return "20% шанс крит-урона ×3"
+        case .dashMaster: return "Рывок перезаряжается вдвое быстрее"
+        case .extraHeart: return "+1 сердце на старте"
+        case .rapidFire: return "Стрельба на 20% быстрее"
+        case .startShield: return "Старт с щитом"
+        case .heavyShots: return "Выстрелы пробивают врагов насквозь"
+        case .ultCharger: return "Супер-удар копится в 1.5 раза быстрее"
+        case .revive: return "Один раз воскрешает бесплатно"
+        case .longPowers: return "Бонусы действуют на 50% дольше"
+        case .magnet: return "Мощный магнит для искр"
+        case .bossHunter: return "+50% урона по боссам"
         }
     }
 }
@@ -51,47 +42,45 @@ struct Friend: Equatable {
 
 enum Friends {
     static let all: [Friend] = [
-        Friend(id: "bunny", name: "Зайка Пип", emoji: "🐰", worldIndex: 0, perk: .magnet,
-               story: "Пип прыгал по облакам так высоко, что запутался в тумане.",
-               thanks: "Ура! Я снова вижу небо!"),
-        Friend(id: "owl", name: "Совёнок Ух", emoji: "🦉", worldIndex: 0, perk: .nightVision,
-               story: "Ух знает все звёзды по именам, но Дрёма спрятала их от него.",
-               thanks: "Ух-ух! Теперь я помогу тебе в темноте!"),
-        Friend(id: "cat", name: "Котёнок Мур", emoji: "🐱", worldIndex: 1, perk: .luckyFinder,
-               story: "Мур нашёл леденец размером с дом и уснул прямо на нём.",
-               thanks: "Мур-р-р! Я знаю, где спрятаны огоньки!"),
-        Friend(id: "unicorn", name: "Единорожка Искра", emoji: "🦄", worldIndex: 1, perk: .longPowers,
-               story: "Искра раскрашивала радугу, но краски стали серыми.",
-               thanks: "Мои краски вернулись! Держи немножко волшебства!"),
-        Friend(id: "turtle", name: "Черепашка Тихоня", emoji: "🐢", worldIndex: 2, perk: .slowDrain,
-               story: "Тихоня никуда не спешит. Даже когда очень надо.",
-               thanks: "Спасибо… Давай полетим… не спеша…"),
-        Friend(id: "frog", name: "Лягушонок Квак", emoji: "🐸", worldIndex: 2, perk: .softHits,
-               story: "Квак мечтает стать принцем, но пока стал пузырём.",
-               thanks: "Ква! Тучки мне не страшны!"),
-        Friend(id: "fox", name: "Лисёнок Рыжик", emoji: "🦊", worldIndex: 3, perk: .morePowers,
-               story: "Рыжик собирал жёлуди и не заметил, как наступила Дрёма.",
-               thanks: "Я знаю, где растут волшебные подарки!"),
-        Friend(id: "bear", name: "Медвежонок Бу", emoji: "🐻", worldIndex: 3, perk: .startShield,
-               story: "Бу должен был спать всю зиму, но проспал целых три.",
-               thanks: "Ой, я выспался! Обниму тебя пузырём!"),
-        Friend(id: "penguin", name: "Пингвинёнок Тук", emoji: "🐧", worldIndex: 4, perk: .bigStart,
-               story: "Тук хотел научиться летать и почти научился.",
-               thanks: "Полетели быстрее ракеты!"),
-        Friend(id: "panda", name: "Пандочка Тао", emoji: "🐼", worldIndex: 4, perk: .friendFinder,
-               story: "Тао дружит со всеми и потому скучает сильнее всех.",
-               thanks: "Я помогу найти всех-всех друзей!"),
-        Friend(id: "koala", name: "Коала Соня", emoji: "🐨", worldIndex: 5, perk: .starKeys,
-               story: "Соня — лучшая подруга Серой Дрёмы. Раньше они вместе пели колыбельные.",
-               thanks: "Я знаю, где Дрёма прячет ключики!"),
-        Friend(id: "puppy", name: "Щенок Тявка", emoji: "🐶", worldIndex: 5, perk: .secondWind,
-               story: "Тявка лает на звёзды, чтобы они не гасли.",
-               thanks: "Гав! Я не дам тебе уснуть!")
+        Friend(id: "raccoon", name: "Енот Байт", emoji: "🦝", worldIndex: 0, perk: .sparkBonus,
+               story: "Хакер-самоучка. Взломал копилку Графа и попался. Говорит, что это была «проверка безопасности».",
+               thanks: "Свобода! Пароль от копилки Графа — «1234». Серьёзно."),
+        Friend(id: "owl", name: "Сова Сканер", emoji: "🦉", worldIndex: 0, perk: .critChance,
+               story: "Видит слабые места любого врага. И любой домашки. Особенно домашки.",
+               thanks: "Вижу у Зевунов слабое место. Это всё их тело."),
+        Friend(id: "fox", name: "Лис Финт", emoji: "🦊", worldIndex: 1, perk: .dashMaster,
+               story: "Самый быстрый лис Страны Снов. Однажды обогнал собственную тень, и та обиделась.",
+               thanks: "Наконец-то! Я тут чуть не уснул от скуки. Буквально."),
+        Friend(id: "bear", name: "Медведь Танк", emoji: "🐻", worldIndex: 1, perk: .extraHeart,
+               story: "Большой, мягкий и непробиваемый. Любит мёд и громкие взрывы.",
+               thanks: "РРР! В смысле — спасибо. Я теперь твой щит."),
+        Friend(id: "cat", name: "Кот Мяутник", emoji: "🐱", worldIndex: 2, perk: .rapidFire,
+               story: "Космонавт в отставке. Летал на Луну, но вернулся — там нет коробок.",
+               thanks: "Мяу-ракеты к бою! Стреляем быстрее!"),
+        Friend(id: "frog", name: "Лягух Прыг", emoji: "🐸", worldIndex: 2, perk: .startShield,
+               story: "Изобрёл пузырь-щит, но сам в нём и застрял. Ирония.",
+               thanks: "Ква! Теперь мой пузырь будет защищать ТЕБЯ."),
+        Friend(id: "panda", name: "Панда Кунг-Фу", emoji: "🐼", worldIndex: 3, perk: .heavyShots,
+               story: "Мастер боевых искусств. Чёрный пояс. И белый. Она вся такая.",
+               thanks: "Мои удары пробивают насквозь. Твои теперь тоже."),
+        Friend(id: "penguin", name: "Пингвин Турбо", emoji: "🐧", worldIndex: 3, perk: .ultCharger,
+               story: "Не умеет летать, но очень этого хочет. Поэтому собрал реактивный ранец.",
+               thanks: "Турбо-заряд активирован! Супер-удар будет чаще!"),
+        Friend(id: "turtle", name: "Черепаха Броня", emoji: "🐢", worldIndex: 4, perk: .revive,
+               story: "Ей 300 лет, и она видела всё. Даже как Граф Скукотень был весёлым.",
+               thanks: "Я помогу тебе встать, если упадёшь. Один раз. Я же не волшебница… хотя…"),
+        Friend(id: "unicorn", name: "Единорог Глиттер", emoji: "🦄", worldIndex: 4, perk: .longPowers,
+               story: "Блестит так, что Зевуны жмурятся. Это её главное оружие.",
+               thanks: "Блёстки — это не просто красиво. Это СИЛА."),
+        Friend(id: "dog", name: "Пёс Нюх", emoji: "🐶", worldIndex: 5, perk: .magnet,
+               story: "Чует искры за километр. Однажды нашёл клад. Это была косточка, но всё равно.",
+               thanks: "Гав! Я чую искры! ВЕЗДЕ!"),
+        Friend(id: "koala", name: "Коала Соня", emoji: "🐨", worldIndex: 5, perk: .bossHunter,
+               story: "Когда-то была лучшей подругой Графа Скукотеня. Она знает его секрет.",
+               thanks: "Я знаю, где у боссов кнопка «выкл». Ну, почти.")
     ]
 
-    static func find(_ id: String) -> Friend? {
-        all.first { $0.id == id }
-    }
+    static func find(_ id: String) -> Friend? { all.first { $0.id == id } }
 
     static func friends(inWorld index: Int) -> [Friend] {
         all.filter { $0.worldIndex == index % Worlds.all.count }

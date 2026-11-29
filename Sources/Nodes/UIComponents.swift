@@ -273,29 +273,36 @@ enum Popups {
     }
 
     static func banner(_ title: String, subtitle: String?, emoji: String?, in size: CGSize, color: SKColor) -> SKNode {
+        let s = Layout.scale
         let node = SKNode()
         node.zPosition = Z.banner
-        node.position = CGPoint(x: size.width / 2, y: size.height * 0.64)
-        let width = Layout.contentWidth(size, max: 420)
-        let height = (subtitle == nil ? 70 : 96) * Layout.scale
-        let panel = Panel(size: CGSize(width: width, height: height), color: Palette.panel, stroke: color)
-        node.addChild(panel)
+        node.position = CGPoint(x: size.width / 2, y: size.height * 0.62)
+        let width = Layout.contentWidth(size, max: 440)
         var titleText = title
         if let e = emoji { titleText = e + "  " + title }
-        let t = SKLabelNode.make(titleText, size: 22 * Layout.scale, color: color, font: Fonts.title)
-        t.position = CGPoint(x: 0, y: subtitle == nil ? 0 : 14 * Layout.scale)
-        node.addChild(t)
+        let t = SKLabelNode.make(titleText, size: 22 * s, color: color, font: Fonts.title)
+        if t.frame.width > width - 30 * s { t.setScale((width - 30 * s) / t.frame.width) }
+        var subLabel: SKLabelNode?
         if let sub = subtitle {
-            let s = SKLabelNode.make(sub, size: 14 * Layout.scale, color: Palette.textSoft, font: Fonts.body)
-            s.position = CGPoint(x: 0, y: -18 * Layout.scale)
-            node.addChild(s)
+            let l = SKLabelNode.paragraph(sub, size: 14 * s, width: width - 36 * s, color: Palette.textSoft, font: Fonts.body)
+            subLabel = l
+        }
+        let subHeight = subLabel?.frame.height ?? 0
+        let height = 64 * s + (subLabel == nil ? 0 : subHeight + 10 * s)
+        let panel = Panel(size: CGSize(width: width, height: height), color: Palette.panel, stroke: color)
+        node.addChild(panel)
+        t.position = CGPoint(x: 0, y: subLabel == nil ? 0 : height / 2 - 30 * s)
+        node.addChild(t)
+        if let l = subLabel {
+            l.position = CGPoint(x: 0, y: t.position.y - 22 * s - subHeight / 2)
+            node.addChild(l)
         }
         node.setScale(0.5)
         node.alpha = 0
         node.run(.sequence([
-            .group([.fadeIn(withDuration: 0.2), .sequence([.scale(to: 1.08, duration: 0.18), .scale(to: 1, duration: 0.1)])]),
-            .wait(forDuration: 1.8),
-            .group([.fadeOut(withDuration: 0.35), .moveBy(x: 0, y: 30 * Layout.scale, duration: 0.35)]),
+            .group([.fadeIn(withDuration: 0.15), .sequence([.scale(to: 1.08, duration: 0.15), .scale(to: 1, duration: 0.08)])]),
+            .wait(forDuration: subtitle == nil ? 1.4 : 2.4),
+            .group([.fadeOut(withDuration: 0.3), .moveBy(x: 0, y: 30 * s, duration: 0.3)]),
             .removeFromParent()
         ]))
         return node

@@ -133,8 +133,8 @@ final class SkyCanvasScene: BaseScene {
         save()
         Haptics.tap()
         ui.childNode(withName: "hint")?.run(.fadeOut(withDuration: 0.3))
-        if stars.count == 15 {
-            _ = Badges.check(lastRunDistance: 0)
+        if stars.count == 30 {
+            _ = Badges.check()
             toast("🏅 Значок «Звездочёт»!")
         }
     }
