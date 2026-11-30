@@ -89,6 +89,15 @@ final class SoundEngine {
         mixer.outputVolume = enabled ? 1 : 0
     }
 
+    /// Перезапускает движок после прерываний (звонок, Siri). false — звук сейчас недоступен.
+    private func ensureRunning() -> Bool {
+        guard started else { return false }
+        if !engine.isRunning {
+            do { try engine.start() } catch { return false }
+        }
+        return engine.isRunning
+    }
+
     func stopAll() {
         guard started else { return }
         musicA.stop()
@@ -156,7 +165,7 @@ final class SoundEngine {
     }
 
     private func play(_ buf: AVAudioPCMBuffer, volume: Float = 1, pitch: Float = 1) {
-        guard started, enabled else { return }
+        guard enabled, ensureRunning() else { return }
         let p = sfx[sfxIndex]
         sfxIndex = (sfxIndex + 1) % sfx.count
         p.stop()
@@ -248,7 +257,7 @@ final class SoundEngine {
     // MARK: - Мотор
 
     func setMotor(active: Bool, speed: Float) {
-        guard started else { return }
+        guard ensureRunning() else { return }
         if active {
             if !motor.isPlaying {
                 let buf = cached("motor") {
@@ -276,7 +285,7 @@ final class SoundEngine {
 
     /// name: "city", "park", "rain", "indoor", "docks", "none".
     func setAmbience(_ name: String, indoor: Bool = false) {
-        guard started else { return }
+        guard ensureRunning() else { return }
         reverb.wetDryMix = indoor ? 45 : 0
         guard name != currentAmbience else { return }
         currentAmbience = name
@@ -317,6 +326,7 @@ final class SoundEngine {
     }
 
     private func crossfade(to buf: AVAudioPCMBuffer) {
+        guard ensureRunning() else { return }
         let incoming = musicOnA ? musicB : musicA
         let outgoing = musicOnA ? musicA : musicB
         musicOnA.toggle()
