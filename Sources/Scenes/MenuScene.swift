@@ -4,6 +4,7 @@
 //
 
 import SpriteKit
+import UIKit
 
 final class MenuScene: BaseScene {
     private var hero: Lumi?
@@ -37,9 +38,9 @@ final class MenuScene: BaseScene {
         // Логотип
         let logoY = h * 0.85
         let logoSize = min(78 * s, size.width / 4.6)
-        let logo = SKLabelNode.make("LUMI", size: logoSize, color: Palette.sun, font: Fonts.title)
+        let logo = SKLabelNode.make("LA GRANDE", size: logoSize * 0.62, color: Palette.sun, font: Fonts.title)
         logo.position = CGPoint(x: cx, y: logoY)
-        let glow = SKLabelNode.make("LUMI", size: logoSize, color: Palette.pink.withAlpha(0.6), font: Fonts.title)
+        let glow = SKLabelNode.make("LA GRANDE", size: logoSize * 0.62, color: Palette.pink.withAlpha(0.6), font: Fonts.title)
         glow.position = CGPoint(x: 4 * s, y: -4 * s)
         glow.zPosition = -1
         logo.addChild(glow)
@@ -49,7 +50,7 @@ final class MenuScene: BaseScene {
             .group([.scale(to: 1, duration: 0.1), .rotate(toAngle: 0, duration: 0.1)])
         ])))
         ui.addChild(logo)
-        let tagline = SKLabelNode.make("ПРОТИВ ГРАФА СКУКОТЕНЯ", size: 16 * s, color: Palette.text, font: Fonts.title)
+        let tagline = SKLabelNode.make("ОТКРЫТЫЙ МИР · КРЕАТИВ · ЭКШЕН", size: 16 * s, color: Palette.text, font: Fonts.title)
         tagline.position = CGPoint(x: cx, y: logoY - logoSize * 0.68)
         ui.addChild(tagline)
 
@@ -73,32 +74,35 @@ final class MenuScene: BaseScene {
         record.position = CGPoint(x: cx, y: heroCenter.y - 62 * s)
         ui.addChild(record)
 
-        // В бой
+        // Главный режим — 3D-город
         let playY = h * 0.45
-        let play = Button("В БОЙ!", icon: "⚔️", width: 270, height: 72, color: Palette.berry, fontSize: 30) { [weak self] in
-            self?.play()
+        let play = Button("ГРАНДЕ-СИТИ 3D", icon: "🌆", width: 300, height: 72, color: Palette.berry, fontSize: 24) { [weak self] in
+            self?.present3D(CityGameViewController())
         }
         play.position = CGPoint(x: cx, y: playY)
-        play.run(.repeatForever(.sequence([.scale(to: 1.05, duration: 0.5), .scale(to: 1, duration: 0.5)])))
+        play.run(.repeatForever(.sequence([.scale(to: 1.04, duration: 0.6), .scale(to: 1, duration: 0.6)])))
         ui.addChild(play)
 
-        // Режимы
-        let modeWidth = min(170, (Layout.contentWidth(size, max: 420) / s - 12) / 2)
-        let city = Button("Неон-Сити", icon: "🏙", width: modeWidth, height: 56, color: Palette.sky, fontSize: 17) { [weak self] in
-            guard let self = self else { return }
-            SceneRouter.go(to: CityScene(size: self.size), from: self)
+        // Остальные режимы
+        let modes: [(String, String, SKColor, () -> Void)] = [
+            ("Креатив", "🛠", Palette.mint, { [weak self] in self?.present3D(CreatorViewController()) }),
+            ("Шутер", "⚔️", Palette.peach, { [weak self] in self?.playShooter() }),
+            ("Неон 2D", "🏙", Palette.sky, { [weak self] in
+                guard let self = self else { return }
+                SceneRouter.go(to: CityScene(size: self.size), from: self)
+            }),
+            ("Кубоград", "⛏", Palette.lavender, { [weak self] in
+                guard let self = self else { return }
+                SceneRouter.go(to: BlockWorldScene(size: self.size), from: self)
+            })
+        ]
+        let modesWidth = Layout.contentWidth(size, max: 520)
+        let modeStep = modesWidth / CGFloat(modes.count)
+        for (i, m) in modes.enumerated() {
+            let b = Button(m.0, icon: m.1, width: modeStep / s - 8, height: 52, color: m.2, fontSize: 13, action: m.3)
+            b.position = CGPoint(x: cx - modesWidth / 2 + modeStep * (CGFloat(i) + 0.5), y: playY - 76 * s)
+            ui.addChild(b)
         }
-        city.position = CGPoint(x: cx - (modeWidth / 2 + 6) * s, y: playY - 80 * s)
-        ui.addChild(city)
-        let cube = Button("Кубоград", icon: "⛏", width: modeWidth, height: 56, color: Palette.mint, fontSize: 17) { [weak self] in
-            guard let self = self else { return }
-            SceneRouter.go(to: BlockWorldScene(size: self.size), from: self)
-        }
-        cube.position = CGPoint(x: cx + (modeWidth / 2 + 6) * s, y: playY - 80 * s)
-        ui.addChild(cube)
-        let modesHint = SKLabelNode.make("ОТКРЫТЫЙ МИР", size: 11 * s, color: Palette.textSoft, font: Fonts.main)
-        modesHint.position = CGPoint(x: cx, y: playY - 120 * s)
-        ui.addChild(modesHint)
 
         // Разделы
         let sections: [(String, String, SKColor, () -> Void)] = [
@@ -183,7 +187,12 @@ final class MenuScene: BaseScene {
         super.handleTap(at: point)
     }
 
-    private func play() {
+    private func present3D(_ vc: UIViewController) {
+        vc.modalPresentationStyle = .fullScreen
+        view?.window?.rootViewController?.present(vc, animated: true)
+    }
+
+    private func playShooter() {
         if Save.shared.bestWorldStep > 0 {
             SceneRouter.go(to: MapScene(size: size), from: self)
         } else {
