@@ -252,6 +252,7 @@ final class CityGameViewController: UIViewController, TouchRouting {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         guard hud != nil else { return }
+        Layout.update(for: view.bounds.size)
         hud.size = view.bounds.size
         if #available(iOS 11.0, *) { hud.insets = view.safeAreaInsets }
         hud.layout()
@@ -478,6 +479,11 @@ final class CityGameViewController: UIViewController, TouchRouting {
                 SoundEngine.shared.enabled.toggle()
             }),
             ("Редактор персонажа", SKColor(hex: 0xFF5FA8), { [weak self] in self?.openCharacterEditor() }),
+            ("🎲 Случайный человек", SKColor(hex: 0xFF7A2E), { [weak self] in
+                let look = CharacterLook.random(seed: Int.random(in: 0...999_999))
+                CharacterLook.player = look
+                self?.player.apply(look)
+            }),
             ("Выйти в меню", SKColor(hex: 0x555566), { [weak self] in self?.close() })
         ])
     }

@@ -111,7 +111,11 @@ final class SoundEngine {
     // MARK: - Синтез
 
     private func buffer(seconds: Double, _ fill: (UnsafeMutablePointer<Float>, Int) -> Void) -> AVAudioPCMBuffer {
-        let frames = AVAudioFrameCount(seconds * sr)
+        buffer(frames: Int(seconds * sr), fill)
+    }
+
+    private func buffer(frames count: Int, _ fill: (UnsafeMutablePointer<Float>, Int) -> Void) -> AVAudioPCMBuffer {
+        let frames = AVAudioFrameCount(max(1, count))
         let buf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
         buf.frameLength = frames
         if let ptr = buf.floatChannelData?[0] {
@@ -236,20 +240,20 @@ final class SoundEngine {
 
     private func delayed(_ b: AVAudioPCMBuffer, _ delay: Double) -> AVAudioPCMBuffer {
         let offset = Int(delay * sr)
-        let total = Double(Int(b.frameLength) + offset) / sr
-        return buffer(seconds: total) { p, _ in
+        let length = Int(b.frameLength)
+        return buffer(frames: length + offset) { p, n in
             if let src = b.floatChannelData?[0] {
-                for i in 0..<Int(b.frameLength) { p[i + offset] = src[i] }
+                for i in 0..<length where i + offset < n { p[i + offset] = src[i] }
             }
         }
     }
 
     private func mix(_ list: [AVAudioPCMBuffer]) -> AVAudioPCMBuffer {
         let maxLen = list.map { Int($0.frameLength) }.max() ?? 1
-        return buffer(seconds: Double(maxLen) / sr) { p, _ in
+        return buffer(frames: maxLen) { p, n in
             for b in list {
                 guard let src = b.floatChannelData?[0] else { continue }
-                for i in 0..<Int(b.frameLength) { p[i] += src[i] }
+                for i in 0..<min(Int(b.frameLength), n) { p[i] += src[i] }
             }
         }
     }

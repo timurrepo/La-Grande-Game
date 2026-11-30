@@ -48,7 +48,12 @@ struct CharacterLook: Codable, Equatable {
     static var player: CharacterLook {
         get {
             guard let d = UserDefaults.standard.data(forKey: "lumi3.look"),
-                  let l = try? JSONDecoder().decode(CharacterLook.self, from: d) else { return CharacterLook() }
+                  let l = try? JSONDecoder().decode(CharacterLook.self, from: d) else {
+                var fresh = CharacterLook.random(seed: Int.random(in: 0...999_999))
+                fresh.name = "Игрок"
+                if let d = try? JSONEncoder().encode(fresh) { UserDefaults.standard.set(d, forKey: "lumi3.look") }
+                return fresh
+            }
             return l
         }
         set {

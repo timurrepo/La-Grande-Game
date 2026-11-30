@@ -426,6 +426,7 @@ final class CreatorViewController: UIViewController, TouchRouting {
     }
 
     override var prefersStatusBarHidden: Bool { true }
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .all }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -444,6 +445,7 @@ final class CreatorViewController: UIViewController, TouchRouting {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         guard hud != nil else { return }
+        Layout.update(for: view.bounds.size)
         hud.size = view.bounds.size
         if #available(iOS 11.0, *) { hud.insets = view.safeAreaInsets }
         layoutHud()
@@ -1188,6 +1190,7 @@ final class CharacterEditorViewController: UIViewController, TouchRouting {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        Layout.update(for: view.bounds.size)
         buildHud()
     }
 
