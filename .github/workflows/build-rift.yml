@@ -1,0 +1,60 @@
+name: Build RiftRivals (iOS SDK 18.5)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ riftrivals ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode 16.4 (iOS SDK 18.5)
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.4.app
+          xcodebuild -version | tee versions.txt
+          xcodebuild -showsdks | grep iphoneos | tee -a versions.txt
+
+      - name: Build (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project RiftRivals/RiftRivals.xcodeproj \
+            -target RiftRivals \
+            -configuration Release \
+            -sdk iphoneos18.5 \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log
+
+      - name: Report
+        if: always()
+        run: |
+          mkdir -p report
+          cp versions.txt report/ 2>/dev/null || true
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | sort -u | head -300 > report/errors.txt || true
+          tail -80 build.log > report/tail.txt || true
+          cd report
+          git init -q -b build-log-rift
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -qm "RiftRivals report ${GITHUB_RUN_ID}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" build-log-rift
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/RiftRivals.app Payload/
+          /usr/libexec/PlistBuddy -c "Print :DTSDKName" Payload/RiftRivals.app/Info.plist
+          zip -qry RiftRivals-SDK18.5.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RiftRivals-ipa-SDK18.5
+          path: RiftRivals-SDK18.5.ipa

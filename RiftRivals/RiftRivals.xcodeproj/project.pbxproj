@@ -1,0 +1,43 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  A00000000000000000000001 = {isa = PBXBuildFile; fileRef = A00000000000000000000011; };
+  A00000000000000000000002 = {isa = PBXBuildFile; fileRef = A00000000000000000000012; };
+  A00000000000000000000003 = {isa = PBXBuildFile; fileRef = A00000000000000000000015; };
+  A00000000000000000000004 = {isa = PBXBuildFile; fileRef = A00000000000000000000016; };
+  A00000000000000000000005 = {isa = PBXBuildFile; fileRef = A00000000000000000000017; };
+  A00000000000000000000006 = {isa = PBXBuildFile; fileRef = A00000000000000000000018; };
+  A00000000000000000000007 = {isa = PBXBuildFile; fileRef = A00000000000000000000019; };
+  A00000000000000000000008 = {isa = PBXBuildFile; fileRef = A0000000000000000000001A; };
+  A00000000000000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = App.mm; sourceTree = "<group>"; };
+  A00000000000000000000012 = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Simulation.cpp; sourceTree = "<group>"; };
+  A00000000000000000000013 = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Simulation.hpp; sourceTree = "<group>"; };
+  A00000000000000000000014 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+  A00000000000000000000015 = {isa = PBXFileReference; lastKnownFileType = folder; path = Assets; sourceTree = "<group>"; };
+  A00000000000000000000016 = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+  A00000000000000000000017 = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SceneKit.framework; path = System/Library/Frameworks/SceneKit.framework; sourceTree = SDKROOT; };
+  A00000000000000000000018 = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+  A00000000000000000000019 = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+  A0000000000000000000001A = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = AppAssets.xcassets; sourceTree = "<group>"; };
+  A0000000000000000000001B = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RiftRivals.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  A00000000000000000000021 = {isa = PBXGroup; children = (A00000000000000000000022,A00000000000000000000015,A00000000000000000000023,A00000000000000000000024); sourceTree = "<group>"; };
+  A00000000000000000000022 = {isa = PBXGroup; children = (A00000000000000000000011,A00000000000000000000012,A00000000000000000000013,A00000000000000000000014,A0000000000000000000001A); path = Game; sourceTree = "<group>"; };
+  A00000000000000000000023 = {isa = PBXGroup; children = (A00000000000000000000016,A00000000000000000000017,A00000000000000000000018,A00000000000000000000019); name = Frameworks; sourceTree = "<group>"; };
+  A00000000000000000000024 = {isa = PBXGroup; children = (A0000000000000000000001B); name = Products; sourceTree = "<group>"; };
+  A00000000000000000000031 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000001,A00000000000000000000002); runOnlyForDeploymentPostprocessing = 0; };
+  A00000000000000000000032 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000004,A00000000000000000000005,A00000000000000000000006,A00000000000000000000007); runOnlyForDeploymentPostprocessing = 0; };
+  A00000000000000000000033 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000003,A00000000000000000000008); runOnlyForDeploymentPostprocessing = 0; };
+  A00000000000000000000041 = {isa = PBXNativeTarget; buildConfigurationList = A00000000000000000000052; buildPhases = (A00000000000000000000031,A00000000000000000000032,A00000000000000000000033); buildRules = (); dependencies = (); name = RiftRivals; productName = RiftRivals; productReference = A0000000000000000000001B; productType = "com.apple.product-type.application"; };
+  A00000000000000000000042 = {isa = PBXProject; attributes = {LastUpgradeCheck = 1600; TargetAttributes = {A00000000000000000000041 = {CreatedOnToolsVersion = 16.0;};};}; buildConfigurationList = A00000000000000000000051; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en,Base); mainGroup = A00000000000000000000021; productRefGroup = A00000000000000000000024; projectDirPath = ""; projectRoot = ""; targets = (A00000000000000000000041); };
+  A00000000000000000000051 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000061,A00000000000000000000062); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  A00000000000000000000052 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000063,A00000000000000000000064); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  A00000000000000000000061 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {CLANG_CXX_LANGUAGE_STANDARD = "c++17"; CLANG_CXX_LIBRARY = "libc++"; CLANG_ENABLE_OBJC_ARC = YES; CLANG_ENABLE_MODULES = YES; GCC_OPTIMIZATION_LEVEL = 0; DEBUG_INFORMATION_FORMAT = dwarf; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 15.0; }; };
+  A00000000000000000000062 = {isa = XCBuildConfiguration; name = Release; buildSettings = {CLANG_CXX_LANGUAGE_STANDARD = "c++17"; CLANG_CXX_LIBRARY = "libc++"; CLANG_ENABLE_OBJC_ARC = YES; CLANG_ENABLE_MODULES = YES; GCC_OPTIMIZATION_LEVEL = 3; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 15.0; }; };
+  A00000000000000000000063 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Game/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.riftrivals.arena; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; };
+  A00000000000000000000064 = {isa = XCBuildConfiguration; name = Release; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Game/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.riftrivals.arena; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; };
+ };
+ rootObject = A00000000000000000000042;
+}
