@@ -5,6 +5,12 @@
 #include "Simulation.hpp"
 #include <memory>
 #include <unordered_set>
+// В Objective-C++ с SDK 18.5 макросы MAX/MIN из Foundation недоступны (и ломаются на запятых в [ ]).
+// Заменяем их безопасными шаблонными функциями.
+#undef MAX
+#undef MIN
+template<class A, class B> static inline auto MAX(A a, B b) -> decltype(a + b) { return a > b ? a : b; }
+template<class A, class B> static inline auto MIN(A a, B b) -> decltype(a + b) { return a < b ? a : b; }
 using namespace rift;
 static UIColor* C(unsigned n){return [UIColor colorWithRed:((n>>16)&255)/255. green:((n>>8)&255)/255. blue:(n&255)/255. alpha:1];}
 static UIColor* Ink(){return C(0x111a2b);} static UIColor* Muted(){return C(0xa8b9d2);} static UIColor* Mint(){return C(0x6af0d1);}
