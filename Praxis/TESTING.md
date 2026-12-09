@@ -1,9 +1,9 @@
-# Build 6 acceptance tests (manual — not yet executed on Apple hardware)
+# Build 7 acceptance tests (manual — not yet executed on Apple hardware)
 Use synthetic data. Test iPhone compact width and iPad, both themes and languages, iOS 12 hardware if a compatible build is possible, plus a supported modern iOS simulator/device. Real microphone testing requires a device.
 
 | Area | Test | Expected |
 |---|---|---|
-| Build | Open shared Praxis scheme; inspect target and deployment settings | Praxis.app, bundle ID preserved, build 6, ARM64 device setting |
+| Build | Open shared Praxis scheme; inspect target and deployment settings | Praxis.app, bundle ID preserved, build 7, ARM64 device setting |
 | Registration | Create a test account, attempt duplicate and invalid email/password | Valid account opens Home; invalid input rejected |
 | Session | Quit/relaunch, sign out, sign in with wrong then correct password | Session restored; wrong password rejected |
 | Account isolation | Use two test accounts; create a note, goal, recording and session in A | B cannot see A's data through the app |
@@ -26,3 +26,17 @@ Use synthetic data. Test iPhone compact width and iPad, both themes and language
 | Privacy | Deny network recognition, test airplane mode | Local recording and offline lessons work subject to installed voices |
 
 Static verification does not establish successful compilation or runtime behavior. Record OS, device, SDK, expected/actual results, and screenshots for any defect.
+
+## Build 7 manual additions
+
+| Area | Test | Expected |
+|---|---|---|
+| Messages | Register A and B; send A→B; sign in as B | B sees one unread message; opens thread and replies |
+| Inbox | Send reply, switch accounts, archive, search, restore | Correct per-account history and unread count |
+| Assistant | Start two topic chats, rename, archive, delete one | Histories independent; clear offline/demo labels |
+| Chat composer | Type long text, rotate, show keyboard, voice input | Composer remains visible; editable transcript inserted |
+| Chat speech | Tap bubble, copy/read aloud | Correct selected message copied/spoken |
+| Session | Simulate expiry, sign in again | Login required; local data retained |
+| Account deletion | Delete account A | A mailbox and directory entry gone; B's copy retained |
+
+Foundation-only mailbox automated tests are separate from these unexecuted manual UI tests.

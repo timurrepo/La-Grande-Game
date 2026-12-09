@@ -60,7 +60,7 @@ final class Accounts {
         let keys = [WorkspaceData.key, PracticeHistory.key, LessonCatalog.key]
         try VoiceFiles.erase()
         guard SecItemDelete(key(account.email) as CFDictionary) == errSecSuccess else { throw AccountError.storage }
-        keys.forEach { defaults.removeObject(forKey: $0) }; logout()
+        keys.forEach { defaults.removeObject(forKey: $0) }; Mailbox.shared.erase(account.email); logout()
     }
     func logout() { defaults.removeObject(forKey: "praxis.session") }
 }

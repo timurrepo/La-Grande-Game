@@ -11,7 +11,7 @@ enum PraxisDesign {
         if #available(iOS 13, *) { return UIColor { $0.userInterfaceStyle == .dark ? dark : light } }
         return light
     }
-    static var canvas: UIColor { adaptive(UIColor(white: 0.97, alpha: 1), UIColor(white: 0.10, alpha: 1)) }
+    static var canvas: UIColor { adaptive(UIColor(white: 0.99, alpha: 1), UIColor(white: 0.10, alpha: 1)) }
     static var surface: UIColor { adaptive(.white, UIColor(white: 0.15, alpha: 1)) }
     static var border: UIColor { adaptive(UIColor(white: 0.87, alpha: 1), UIColor(white: 0.27, alpha: 1)) }
     static var text: UIColor { adaptive(midnight, UIColor(white: 0.96, alpha: 1)) }
@@ -23,7 +23,7 @@ final class PraxisSurface: UIView {
     private let branded: Bool
     init(branded: Bool = false) {
         self.branded = branded; super.init(frame: .zero)
-        isUserInteractionEnabled = false; layer.cornerRadius = 16; layer.borderWidth = branded ? 0 : 1
+        isUserInteractionEnabled = false; layer.cornerRadius = branded ? 8 : 0; layer.borderWidth = 0
         refresh()
     }
     required init?(coder: NSCoder) { fatalError("Programmatic UI") }
@@ -37,9 +37,9 @@ final class PraxisButton: UIButton {
         setTitle(title, for: .normal); titleLabel?.font = UIFontMetrics.default.scaledFont(for: .systemFont(ofSize: 16, weight: .semibold)); titleLabel?.adjustsFontForContentSizeCategory = true
         titleLabel?.numberOfLines = 0; titleLabel?.textAlignment = .center
         setTitleColor(primary ? .white : PraxisDesign.text, for: .normal)
-        backgroundColor = primary ? PraxisDesign.slate : PraxisDesign.surface
+        backgroundColor = primary ? PraxisDesign.slate : .clear
         contentEdgeInsets = UIEdgeInsets(top: 14, left: 12, bottom: 14, right: 12)
-        layer.cornerRadius = 12; heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
+        layer.cornerRadius = 8; heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
         accessibilityTraits = .button
     }
     required init?(coder: NSCoder) { fatalError("Programmatic UI") }
@@ -48,7 +48,7 @@ final class PraxisButton: UIButton {
 
 final class PraxisField: UITextField {
     override init(frame: CGRect) {
-        super.init(frame: frame); backgroundColor = PraxisDesign.surface; layer.cornerRadius = 11; layer.borderWidth = 1; layer.borderColor = PraxisDesign.border.cgColor; textColor = PraxisDesign.text; tintColor = PraxisDesign.accent
+        super.init(frame: frame); backgroundColor = PraxisDesign.surface; layer.cornerRadius = 7; layer.borderWidth = 1; layer.borderColor = PraxisDesign.border.cgColor; textColor = PraxisDesign.text; tintColor = PraxisDesign.accent
         if UserDefaults.standard.integer(forKey: "praxis.theme") == 2 { keyboardAppearance = .dark }
     }
     required init?(coder: NSCoder) { fatalError("Programmatic UI") }
@@ -60,20 +60,17 @@ final class PraxisField: UITextField {
 
 final class PraxisHeader: UIView {
     init(back: Bool, target: Any, action: Selector) {
-        super.init(frame: .zero); backgroundColor = PraxisDesign.midnight; layer.cornerRadius = 15
-        let brand = Studio.group([Studio.text("Praxis Lab", 23, .semibold, color: PraxisDesign.champagne), Studio.text("K&D PRAXIS", 11, .medium, color: UIColor(white: 0.82, alpha: 1))], spacing: 3)
-        let row = Studio.group([], axis: .horizontal, spacing: 12); row.alignment = .center
+        super.init(frame: .zero); backgroundColor = .clear
+        let row = Studio.group([], axis: .horizontal, spacing: 8); row.alignment = .center
         if back {
-            let button = UIButton(type: .custom); button.setTitle("‹", for: .normal); button.titleLabel?.font = .systemFont(ofSize: 36, weight: .light); button.setTitleColor(.white, for: .normal); button.accessibilityLabel = Studio.t("Back", "Назад"); button.addTarget(target, action: action, for: .touchUpInside)
-            button.widthAnchor.constraint(equalToConstant: 44).isActive = true; button.heightAnchor.constraint(equalToConstant: 44).isActive = true; row.addArrangedSubview(button)
+            let button = UIButton(type: .system); button.setTitle(Studio.t("‹ Back", "‹ Назад"), for: .normal); button.titleLabel?.font = .systemFont(ofSize: 17, weight: .medium); button.tintColor = PraxisDesign.accent; button.addTarget(target, action: action, for: .touchUpInside); button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true; row.addArrangedSubview(button)
+        } else {
+            let logo = Studio.text("Praxis Lab", 19, .semibold); row.addArrangedSubview(logo)
         }
-        brand.setContentHuggingPriority(.required, for: .horizontal); row.addArrangedSubview(brand); row.addArrangedSubview(UIView())
-        let name = Accounts.shared.current == nil ? "" : WorkspaceData.value.name; let initials = name.split(separator: " ").prefix(2).map { String($0.prefix(1)) }.joined().uppercased()
-        if !initials.isEmpty {
-            let avatar = Studio.text(initials, 15, .medium, color: .white); avatar.textAlignment = .center; avatar.backgroundColor = PraxisDesign.slate; avatar.layer.cornerRadius = 19; avatar.clipsToBounds = true; avatar.widthAnchor.constraint(equalToConstant: 38).isActive = true; avatar.heightAnchor.constraint(equalToConstant: 38).isActive = true; row.addArrangedSubview(avatar)
-        }
+        row.addArrangedSubview(UIView())
+        row.addArrangedSubview(Studio.text("K&D Praxis", 12, .regular, color: PraxisDesign.muted))
         row.translatesAutoresizingMaskIntoConstraints = false; addSubview(row)
-        NSLayoutConstraint.activate([row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14), row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14), row.topAnchor.constraint(equalTo: topAnchor, constant: 13), row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -13)])
+        NSLayoutConstraint.activate([row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14), row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14), row.topAnchor.constraint(equalTo: topAnchor, constant: 4), row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4)])
     }
     required init?(coder: NSCoder) { fatalError("Programmatic UI") }
 }
@@ -84,7 +81,7 @@ final class PraxisTabButton: UIControl {
         super.init(frame: .zero); isAccessibilityElement = true; accessibilityLabel = title; accessibilityTraits = .button
         glyph.image = icon; glyph.contentMode = .scaleAspectFit; glyph.heightAnchor.constraint(equalToConstant: 23).isActive = true
         caption.text = title; caption.font = .systemFont(ofSize: 11, weight: .medium); caption.adjustsFontSizeToFitWidth = true; caption.minimumScaleFactor = 0.75; caption.textAlignment = .center
-        indicator.layer.cornerRadius = 2; indicator.heightAnchor.constraint(equalToConstant: 3).isActive = true
+        indicator.layer.cornerRadius = 2; indicator.heightAnchor.constraint(equalToConstant: 2).isActive = true
         let column = Studio.group([indicator, glyph, caption], spacing: 5); column.isUserInteractionEnabled = false; column.translatesAutoresizingMaskIntoConstraints = false; addSubview(column)
         NSLayoutConstraint.activate([column.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 3), column.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -3), column.centerYAnchor.constraint(equalTo: centerYAnchor)])
         refresh()
@@ -101,14 +98,14 @@ final class WorkspaceTabs: UIViewController {
     private var active: UINavigationController?; private var pages: [UINavigationController] = []; private var index = 0; private var visible = false
     override func viewDidLoad() {
         super.viewDidLoad(); view.backgroundColor = PraxisDesign.canvas; dock.backgroundColor = PraxisDesign.surface
-        let roots: [UIViewController] = [WorkspaceController(), PracticeController(), ProgressController(), ProfileController()]
+        let roots: [UIViewController] = [WorkspaceController(), PracticeController(), ProgressController(), InboxController(), ProfileController()]
         pages = roots.map { root in let nav = UINavigationController(rootViewController: root); nav.setNavigationBarHidden(true, animated: false); return nav }
-        let titles = [Studio.t("Home","Главная"),Studio.t("Practice","Практика"),Studio.t("Progress","Прогресс"),Studio.t("Profile","Профиль")]
+        let titles = [Studio.t("Home","Главная"),Studio.t("Practice","Практика"),Studio.t("Progress","Прогресс"),Studio.t("Messages","Чаты"),Studio.t("Profile","Профиль")]
         let items = titles.enumerated().map { i, title -> PraxisTabButton in let b = PraxisTabButton(title: title, icon: Studio.icon(i)); b.tag = i; b.addTarget(self, action: #selector(tapped(_:)), for: .touchUpInside); return b }; buttons = items
         let row = Studio.group(items, axis: .horizontal, spacing: 4); row.distribution = .fillEqually
         let line = UIView(); line.backgroundColor = PraxisDesign.border
         [content,dock,line,row].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }; view.addSubview(content); view.addSubview(dock); dock.addSubview(line); dock.addSubview(row)
-        NSLayoutConstraint.activate([content.topAnchor.constraint(equalTo: view.topAnchor), content.leadingAnchor.constraint(equalTo: view.leadingAnchor), content.trailingAnchor.constraint(equalTo: view.trailingAnchor), content.bottomAnchor.constraint(equalTo: dock.topAnchor), dock.leadingAnchor.constraint(equalTo: view.leadingAnchor), dock.trailingAnchor.constraint(equalTo: view.trailingAnchor), dock.bottomAnchor.constraint(equalTo: view.bottomAnchor), dock.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -62), line.topAnchor.constraint(equalTo: dock.topAnchor),line.leadingAnchor.constraint(equalTo: dock.leadingAnchor),line.trailingAnchor.constraint(equalTo: dock.trailingAnchor),line.heightAnchor.constraint(equalToConstant: 1),row.topAnchor.constraint(equalTo: dock.topAnchor,constant: 1),row.leadingAnchor.constraint(equalTo: dock.safeAreaLayoutGuide.leadingAnchor,constant: 8),row.trailingAnchor.constraint(equalTo: dock.safeAreaLayoutGuide.trailingAnchor,constant: -8),row.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)])
+        NSLayoutConstraint.activate([content.topAnchor.constraint(equalTo: view.topAnchor), content.leadingAnchor.constraint(equalTo: view.leadingAnchor), content.trailingAnchor.constraint(equalTo: view.trailingAnchor), content.bottomAnchor.constraint(equalTo: dock.topAnchor), dock.leadingAnchor.constraint(equalTo: view.leadingAnchor), dock.trailingAnchor.constraint(equalTo: view.trailingAnchor), dock.bottomAnchor.constraint(equalTo: view.bottomAnchor), dock.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -54), line.topAnchor.constraint(equalTo: dock.topAnchor),line.leadingAnchor.constraint(equalTo: dock.leadingAnchor),line.trailingAnchor.constraint(equalTo: dock.trailingAnchor),line.heightAnchor.constraint(equalToConstant: 1),row.topAnchor.constraint(equalTo: dock.topAnchor,constant: 1),row.leadingAnchor.constraint(equalTo: dock.safeAreaLayoutGuide.leadingAnchor,constant: 8),row.trailingAnchor.constraint(equalTo: dock.safeAreaLayoutGuide.trailingAnchor,constant: -8),row.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)])
         selectTab(0)
     }
     override func viewDidAppear(_ animated: Bool) { super.viewDidAppear(animated); visible = true }

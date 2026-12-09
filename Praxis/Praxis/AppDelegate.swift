@@ -13,7 +13,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     }
     func showRoot() {
         if #available(iOS 13, *) { window?.overrideUserInterfaceStyle = [.unspecified, .light, .dark][max(0,min(2,UserDefaults.standard.integer(forKey: "praxis.theme")))] }
-        if Accounts.shared.current != nil { window?.rootViewController = WorkspaceTabs(); return }
+        if let account = Accounts.shared.current { Mailbox.shared.register(LabContact(id: account.email, name: WorkspaceData.value.name)); window?.rootViewController = WorkspaceTabs(); return }
         let root: UIViewController = WelcomeController()
         let nav = UINavigationController(rootViewController: root)
         nav.setNavigationBarHidden(true, animated: false)

@@ -2,7 +2,7 @@
 """Static checks; this is not an Xcode compile or runtime test."""
 import json, plistlib, re, pathlib, xml.etree.ElementTree as ET
 root=pathlib.Path(__file__).resolve().parents[1]; app=root/'Praxis'; proj=root/'Praxis.xcodeproj'; pbx=(proj/'project.pbxproj').read_text()
-info=plistlib.loads((app/'Info.plist').read_bytes()); assert info['CFBundleDisplayName']=='Praxis Lab'; assert info['NSMicrophoneUsageDescription'] and info['NSSpeechRecognitionUsageDescription']; assert 'CURRENT_PROJECT_VERSION = 6' in pbx
+info=plistlib.loads((app/'Info.plist').read_bytes()); assert info['CFBundleDisplayName']=='Praxis Lab'; assert info['NSMicrophoneUsageDescription'] and info['NSSpeechRecognitionUsageDescription']; assert 'CURRENT_PROJECT_VERSION = 7' in pbx
 assert 'IPHONEOS_DEPLOYMENT_TARGET = 12.0' in pbx and '"ARCHS[sdk=iphoneos*]" = arm64' in pbx
 files=list(app.glob('*.swift')); source='\n'.join(p.read_text() for p in files)
 assert 'import SwiftUI' not in source

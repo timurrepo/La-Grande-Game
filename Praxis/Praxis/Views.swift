@@ -17,7 +17,7 @@ class PageController: UIViewController {
         view.addSubview(header)
         let headerWidth = header.widthAnchor.constraint(equalTo: view.safeAreaLayoutGuide.widthAnchor, constant: -32); headerWidth.priority = .defaultHigh
         NSLayoutConstraint.activate([header.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),header.centerXAnchor.constraint(equalTo: view.centerXAnchor),header.widthAnchor.constraint(lessThanOrEqualToConstant: 560),header.widthAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.widthAnchor, constant: -32),headerWidth])
-        view.addSubview(scroll); stack.axis = .vertical; stack.spacing = 16; stack.translatesAutoresizingMaskIntoConstraints = false; scroll.addSubview(stack)
+        view.addSubview(scroll); stack.axis = .vertical; stack.spacing = 12; stack.translatesAutoresizingMaskIntoConstraints = false; scroll.addSubview(stack)
         NSLayoutConstraint.activate([scroll.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 8), scroll.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor), scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor), scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor), stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 14), stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -32), stack.centerXAnchor.constraint(equalTo: scroll.frameLayoutGuide.centerXAnchor), stack.widthAnchor.constraint(lessThanOrEqualToConstant: 560), stack.widthAnchor.constraint(lessThanOrEqualTo: scroll.frameLayoutGuide.widthAnchor, constant: -32)])
         let width = stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -32); width.priority = .defaultHigh; width.isActive = true
         NotificationCenter.default.addObserver(self, selector: #selector(keyboard(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
@@ -85,7 +85,7 @@ enum Studio {
         let s = UIStackView(arrangedSubviews: views); s.axis = axis; s.spacing = spacing; return s
     }
     static func card(_ views: [UIView], dark: Bool = false) -> UIStackView {
-        let s = group(views); s.isLayoutMarginsRelativeArrangement = true; s.layoutMargins = UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
+        let s = group(views); s.isLayoutMarginsRelativeArrangement = true; s.layoutMargins = dark ? UIEdgeInsets(top: 14, left: 14, bottom: 14, right: 14) : UIEdgeInsets(top: 8, left: 0, bottom: 8, right: 0)
         // UIStackView has no background drawing on older iOS.
         let bg = PraxisSurface(branded: dark); bg.translatesAutoresizingMaskIntoConstraints = false; s.insertSubview(bg, at: 0)
         NSLayoutConstraint.activate([bg.leadingAnchor.constraint(equalTo: s.leadingAnchor),bg.trailingAnchor.constraint(equalTo: s.trailingAnchor),bg.topAnchor.constraint(equalTo: s.topAnchor),bg.bottomAnchor.constraint(equalTo: s.bottomAnchor)])
@@ -102,6 +102,7 @@ enum Studio {
             case 0: p.move(to: CGPoint(x:3,y:12)); p.addLine(to: CGPoint(x:13,y:3)); p.addLine(to: CGPoint(x:23,y:12)); p.addLine(to: CGPoint(x:21,y:12)); p.addLine(to: CGPoint(x:21,y:23)); p.addLine(to: CGPoint(x:5,y:23)); p.addLine(to: CGPoint(x:5,y:12)); p.close()
             case 1: p.append(UIBezierPath(roundedRect: CGRect(x:3,y:4,width:20,height:15), cornerRadius:4)); p.move(to: CGPoint(x:8,y:19)); p.addLine(to: CGPoint(x:5,y:24)); p.addLine(to: CGPoint(x:14,y:19))
             case 2: for i in 0..<3 { let x = CGFloat(5+i*8); p.move(to: CGPoint(x:x,y:23)); p.addLine(to: CGPoint(x:x,y:CGFloat(17-i*6))) }
+            case 3: p.append(UIBezierPath(roundedRect: CGRect(x:3,y:5,width:20,height:15), cornerRadius:2)); p.move(to: CGPoint(x:3,y:6)); p.addLine(to: CGPoint(x:13,y:14)); p.addLine(to: CGPoint(x:23,y:6))
             default: p.append(UIBezierPath(ovalIn: CGRect(x:8,y:3,width:10,height:10))); p.move(to: CGPoint(x:3,y:24)); p.addQuadCurve(to: CGPoint(x:23,y:24), controlPoint: CGPoint(x:13,y:5))
             }; p.stroke()
         }.withRenderingMode(.alwaysTemplate)
@@ -115,29 +116,31 @@ enum PracticeHistory {
     static func add(_ r: PracticeRecord) { if let d = try? JSONEncoder().encode(records + [r]) { UserDefaults.standard.set(d, forKey: key) } }
 }
 class StudioPage: PageController {
-    override func viewDidLoad() { super.viewDidLoad(); navigationItem.title = "Praxis Lab"; stack.spacing = 18 }
-    func heading(_ text: String) { stack.addArrangedSubview(Studio.text(text, 30, .bold)) }
+    override func viewDidLoad() { super.viewDidLoad(); navigationItem.title = "Praxis Lab"; stack.spacing = 12 }
+    func heading(_ text: String) { stack.addArrangedSubview(Studio.text(text, 29, .semibold)) }
     func detail(_ text: String) { stack.addArrangedSubview(Studio.text(text, 16, color: Theme.secondary)) }
     func clear() { for v in stack.arrangedSubviews { stack.removeArrangedSubview(v); v.removeFromSuperview() } }
 }
-final class WorkspaceController: StudioPage {
-    override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); clear(); render() }
-    func render() {
-        let name = WorkspaceData.value.name
-        heading(Studio.t("Welcome back, \(name)!","С возвращением, \(name)!")); detail(Studio.t("Your next level starts with practice.","Твой следующий уровень начинается с практики."))
-        let metrics = [("\(LessonCatalog.completed.count)",Studio.t("Lessons","Уроки")),("\(PracticeHistory.records.count)",Studio.t("Sessions","Сессии")),("\(WorkspaceData.value.goal)",Studio.t("Weekly goal","Цель недели"))]
-        let row = Studio.group(metrics.map { Studio.card([Studio.text($0.0, 25, .bold, color: Studio.teal),Studio.text($0.1, 12, color: Theme.secondary)]) }, axis: .horizontal, spacing: 8); row.distribution = .fillEqually; stack.addArrangedSubview(row)
-        let start = Studio.action(Studio.t("Start practice  →","Начать практику  →"),target:self,selector:#selector(practice)); start.backgroundColor = .white; start.setTitleColor(Studio.navy, for: .normal)
-        stack.addArrangedSubview(Studio.card([Studio.text(Studio.t("RECOMMENDED FOR YOU","РЕКОМЕНДУЕМ"),12,.medium,color:Studio.gold),Studio.text(Studio.t("Master difficult conversations","Освой сложные разговоры"),26,.bold,color:.white),Studio.text(Studio.t("Practise constructive communication with a colleague who disagrees.","Потренируйся конструктивно общаться с коллегой, который не согласен."),16,color:UIColor(white:0.87,alpha:1)),start],dark:true))
-        button(Studio.t("Offline learning library","Библиотека обучения"),action:#selector(library)); button(Studio.t("Voice studio","Голосовая студия"),action:#selector(voiceStudio)); button(Studio.t("Search lessons","Поиск уроков"),action:#selector(searchLessons)); label(Studio.t("Competency labs","Тренажёры компетенций"),style:.title2)
-        let modules = ["Feedback Lab","Conflict Lab","Leadership Lab","Executive Lab"]
-        for offset in [0,2] { let cards = (offset..<offset+2).map { i -> UIView in let image = UIImageView(image:Studio.icon(i+1)); image.tintColor = Studio.teal; image.contentMode = .scaleAspectFit; image.heightAnchor.constraint(equalToConstant:26).isActive = true; let b = Studio.action(Studio.t("Open demo","Демо"),target:self,selector:#selector(openModule(_:))); b.tag = i; return Studio.card([image,Studio.text(modules[i],16,.semibold),b]) }; let line = Studio.group(cards,axis:.horizontal,spacing:8); line.distribution = .fillEqually; stack.addArrangedSubview(line) }
+final class WorkspaceController: RefreshPage {
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated); clear()
+        let name = WorkspaceData.value.name.split(separator: " ").first.map(String.init) ?? ""
+        heading(Studio.t("Home", "Главная")); detail(Studio.t("Hello, \(name)", "Здравствуйте, \(name)"))
+        let completed = LessonCatalog.completed.count; let sessions = PracticeHistory.records.count
+        let summary = Studio.group([Studio.group([Studio.text("\(completed)", 27, .medium),Studio.text(Studio.t("Lessons", "Уроки"),13,color:Theme.secondary)],spacing:3),Studio.group([Studio.text("\(sessions)",27,.medium),Studio.text(Studio.t("Sessions", "Сессии"),13,color:Theme.secondary)],spacing:3)],axis:.horizontal,spacing:20); summary.distribution = .fillEqually;stack.addArrangedSubview(summary)
+        section(Studio.t("LEARNING", "ОБУЧЕНИЕ"))
+        row(Studio.t("Practice", "Тренажёры"),subtitle:Studio.t("Workplace scenarios", "Рабочие ситуации")) { [weak self] in self?.switchTab(1) }
+        row(Studio.t("Library", "Библиотека"),subtitle:Studio.t("12 offline lessons", "12 офлайн-уроков")) { [weak self] in self?.open(LibraryController()) }
+        row(Studio.t("Voice studio", "Голосовая студия"),subtitle:Studio.t("Record and review your answers", "Запись и разбор ответов")) { [weak self] in self?.open(VoiceStudioController()) }
+        section(Studio.t("COMMUNICATION", "ОБЩЕНИЕ"))
+        row(Studio.t("Praxis Assistant", "Ассистент Praxis"),subtitle:Studio.t("Offline preview", "Офлайн-демо"),avatar:"P") { [weak self] in self?.open(AssistantHomeController()) }
+        let unread=Mailbox.shared.threads(Accounts.shared.current?.email ?? "none").reduce(0){$0+$1.unread}
+        row(Studio.t("Messages", "Сообщения"),trailing:unread > 0 ? String(unread) : "›") { [weak self] in self?.switchTab(3) }
+        section(Studio.t("PERSONAL", "ЛИЧНОЕ"))
+        row(Studio.t("Learning goals", "Цели обучения")) { [weak self] in self?.open(GoalsController()) }
+        row(Studio.t("Reflection journal", "Дневник")) { [weak self] in self?.open(JournalController()) }
+        row(Studio.t("Plans & add-ons", "Дополнения")) { [weak self] in self?.open(StoreController()) }
     }
-    @objc func voiceStudio() { navigationController?.pushViewController(VoiceStudioController(),animated:true) }
-    @objc func searchLessons() { navigationController?.pushViewController(SearchController(),animated:true) }
-    @objc func library() { navigationController?.pushViewController(LibraryController(),animated:true) }
-    @objc func practice() { switchTab(1) }
-    @objc func openModule(_ sender: UIButton) { let page = PracticeController(); page.initialScenario = [0,3,4,6][max(0,min(3,sender.tag))]; navigationController?.pushViewController(page,animated:true) }
 }
 final class PracticeController: StudioPage {
     static var names: [String] { ScenarioCatalog.all.map { $0.title } }

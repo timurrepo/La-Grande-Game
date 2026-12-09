@@ -22,10 +22,10 @@ private final class RouteButton: UIButton {
     init(_ title: String, primary: Bool, action: @escaping () -> Void) {
         self.action = action; super.init(frame: .zero)
         setTitle(title, for: .normal); setTitleColor(primary ? .white : Theme.text, for: .normal)
-        backgroundColor = primary ? PraxisDesign.slate : PraxisDesign.surface
-        titleLabel?.font = UIFontMetrics.default.scaledFont(for: .systemFont(ofSize: 16, weight: .semibold)); titleLabel?.adjustsFontForContentSizeCategory = true; titleLabel?.numberOfLines = 0; titleLabel?.textAlignment = .natural
+        backgroundColor = primary ? PraxisDesign.slate : .clear
+        titleLabel?.font = UIFontMetrics.default.scaledFont(for: .systemFont(ofSize: 16, weight: primary ? .semibold : .regular)); titleLabel?.adjustsFontForContentSizeCategory = true; titleLabel?.numberOfLines = 0; titleLabel?.textAlignment = .natural
         contentHorizontalAlignment = primary ? .center : .leading; contentEdgeInsets = UIEdgeInsets(top: 14, left: 16, bottom: 14, right: 16)
-        layer.cornerRadius = 11; layer.borderWidth = primary ? 0 : 1; layer.borderColor = PraxisDesign.border.cgColor
+        layer.cornerRadius = 7; layer.borderWidth = 0; layer.borderColor = PraxisDesign.border.cgColor
         heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
         addTarget(self, action: #selector(invoke), for: .touchUpInside)
     }
@@ -57,19 +57,19 @@ final class ProfileController: RefreshPage {
         let avatar = Studio.text(initials.isEmpty ? "P" : initials, 27, .semibold, color: .white); avatar.textAlignment = .center; avatar.backgroundColor = Studio.navy; avatar.layer.cornerRadius = 34; avatar.clipsToBounds = true; avatar.heightAnchor.constraint(equalToConstant: 68).isActive = true; avatar.widthAnchor.constraint(equalToConstant: 68).isActive = true
         let identity = Studio.group([Studio.text(p.name, 22, .semibold), Studio.text(p.role.isEmpty ? Studio.t("Add your professional role", "Добавь должность") : p.role, 15, color: Theme.secondary), Studio.text(Accounts.shared.current?.email ?? "", 13, color: Theme.secondary)], spacing: 5)
         let row = Studio.group([avatar, identity], axis: .horizontal, spacing: 14); row.alignment = .center
-        stack.addArrangedSubview(Studio.card([row, Studio.text(p.company, 14, color: Theme.secondary), Studio.text(Studio.t("LOCAL ACCOUNT · PRIVATE WORKSPACE", "ЛОКАЛЬНЫЙ АККАУНТ · ЛИЧНЫЙ КАБИНЕТ"), 11, .medium, color: Studio.teal)]))
-        action(Studio.t("Edit profile", "Редактировать профиль")) { [weak self] in self?.open(ProfileEditController()) }
+        stack.addArrangedSubview(Studio.card([row, Studio.text(p.company, 14, color: Theme.secondary), Studio.text(Studio.t("Local account", "Локальный аккаунт"), 11, .medium, color: Studio.teal)]))
+        row(Studio.t("Edit profile", "Редактировать профиль")) { [weak self] in self?.open(ProfileEditController()) }
         section(Studio.t("YOUR WORKSPACE", "РАБОЧЕЕ ПРОСТРАНСТВО"))
-        action(Studio.t("Learning goals  ›", "Цели обучения  ›")) { [weak self] in self?.open(GoalsController()) }
-        action(Studio.t("Saved lessons  ›", "Сохранённые уроки  ›")) { [weak self] in self?.open(SavedController()) }
-        action(Studio.t("Reflection journal  ›", "Дневник рефлексии  ›")) { [weak self] in self?.open(JournalController()) }
-        action(Studio.t("Voice studio  ›", "Голосовая студия  ›")) { [weak self] in self?.open(VoiceStudioController()) }
+        row(Studio.t("Learning goals", "Цели обучения")) { [weak self] in self?.open(GoalsController()) }
+        row(Studio.t("Saved lessons", "Сохранённые уроки")) { [weak self] in self?.open(SavedController()) }
+        row(Studio.t("Reflection journal", "Дневник рефлексии")) { [weak self] in self?.open(JournalController()) }
+        row(Studio.t("Voice studio", "Голосовая студия")) { [weak self] in self?.open(VoiceStudioController()) }
         section(Studio.t("ACCOUNT & APP", "АККАУНТ И ПРИЛОЖЕНИЕ"))
-        action(Studio.t("Account & security  ›", "Аккаунт и безопасность  ›")) { [weak self] in self?.open(SecurityController()) }
-        action(Studio.t("Settings  ›", "Настройки  ›")) { [weak self] in self?.open(SettingsController()) }
-        action(Studio.t("Plans & add-ons  ›", "Тарифы и дополнения  ›")) { [weak self] in self?.open(StoreController()) }
-        action(Studio.t("Help & support  ›", "Помощь  ›")) { [weak self] in self?.open(HelpController()) }
-        action(Studio.t("Sign out", "Выйти")) { [weak self] in self?.confirm(Studio.t("Sign out?", "Выйти?"), Studio.t("Your local progress will be kept.", "Локальный прогресс сохранится.")) { [weak self] in Accounts.shared.logout(); self?.resetRoot() } }
+        row(Studio.t("Account & security", "Аккаунт и безопасность")) { [weak self] in self?.open(SecurityController()) }
+        row(Studio.t("Settings", "Настройки")) { [weak self] in self?.open(SettingsController()) }
+        row(Studio.t("Plans & add-ons", "Тарифы и дополнения")) { [weak self] in self?.open(StoreController()) }
+        row(Studio.t("Help & support", "Помощь")) { [weak self] in self?.open(HelpController()) }
+        row(Studio.t("Sign out", "Выйти")) { [weak self] in self?.confirm(Studio.t("Sign out?", "Выйти?"), Studio.t("Your local progress will be kept.", "Локальный прогресс сохранится.")) { [weak self] in Accounts.shared.logout(); self?.resetRoot() } }
     }
 }
 final class ProfileEditController: RefreshPage {
@@ -81,7 +81,7 @@ final class ProfileEditController: RefreshPage {
         label(Studio.t("About you", "О себе"), style: .headline); let bio = editor(p.bio, hint: "Bio")
         action(Studio.t("Save changes", "Сохранить"), primary: true) { [weak self] in
             let n = (name.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines); guard !n.isEmpty, n.count <= 100 else { self?.alert("Praxis Lab", Studio.t("Enter a name up to 100 characters.", "Укажи имя до 100 символов.")); return }
-            WorkspaceData.update { $0.name = n; $0.role = String((role.text ?? "").prefix(100)); $0.company = String((company.text ?? "").prefix(100)); $0.bio = String(bio.text.prefix(2000)) }; self?.navigationController?.popViewController(animated: true)
+            WorkspaceData.update { $0.name = n; $0.role = String((role.text ?? "").prefix(100)); $0.company = String((company.text ?? "").prefix(100)); $0.bio = String(bio.text.prefix(2000)) }; if let account = Accounts.shared.current { Mailbox.shared.register(LabContact(id: account.email, name: n)) }; self?.navigationController?.popViewController(animated: true)
         }
     }
 }
@@ -111,7 +111,7 @@ final class JournalEditController: RefreshPage {
     }
 }
 final class SecurityController: RefreshPage {
-    override func viewDidLoad() { super.viewDidLoad(); heading(Studio.t("Account & security", "Аккаунт и безопасность")); info(Studio.t("Email", "Почта"), Accounts.shared.current?.email ?? ""); detail(Studio.t("Your password verifier is stored in Keychain. Email is a local identifier, not a verified address.", "Хеш пароля хранится в Keychain. Email — локальный идентификатор, адрес не подтверждён.")); action(Studio.t("Change password", "Изменить пароль")) { [weak self] in self?.open(PasswordController()) }; action(Studio.t("Privacy & data", "Конфиденциальность и данные")) { [weak self] in self?.open(PrivacyController()) }; action(Studio.t("Delete local account", "Удалить локальный аккаунт")) { [weak self] in self?.open(DeleteAccountController()) } }
+    override func viewDidLoad() { super.viewDidLoad(); heading(Studio.t("Account & security", "Аккаунт и безопасность")); info(Studio.t("Email", "Почта"), Accounts.shared.current?.email ?? ""); row(Studio.t("Sessions", "Сессии")) { [weak self] in self?.open(LocalSessionsController()) }; detail(Studio.t("Your password verifier is stored in Keychain. Email is a local identifier, not a verified address.", "Хеш пароля хранится в Keychain. Email — локальный идентификатор, адрес не подтверждён.")); action(Studio.t("Change password", "Изменить пароль")) { [weak self] in self?.open(PasswordController()) }; action(Studio.t("Privacy & data", "Конфиденциальность и данные")) { [weak self] in self?.open(PrivacyController()) }; action(Studio.t("Delete local account", "Удалить локальный аккаунт")) { [weak self] in self?.open(DeleteAccountController()) } }
 }
 final class PasswordController: RefreshPage {
     override func viewDidLoad() { super.viewDidLoad(); heading(Studio.t("Change password", "Изменить пароль")); let old = field(Studio.t("Current password", "Текущий пароль"), secure: true); let new = field(Studio.t("New password", "Новый пароль"), secure: true); let repeatField = field(Studio.t("Repeat new password", "Повтори пароль"), secure: true); action(Studio.t("Update password", "Обновить пароль"), primary: true) { [weak self] in guard let pass = new.text, pass.count >= 8, pass == repeatField.text else { self?.alert("Praxis Lab", Studio.t("Use 8+ matching characters.", "Введи совпадающие пароли от 8 символов.")); return }; do { try Accounts.shared.changePassword(old: old.text ?? "", new: pass); self?.navigationController?.popViewController(animated: true) } catch { self?.alert("Praxis Lab", error.localizedDescription) } } }
@@ -128,7 +128,7 @@ final class SettingsController: RefreshPage {
     }
 }
 final class PrivacyController: RefreshPage {
-    override func viewDidLoad() { super.viewDidLoad(); heading(Studio.t("Privacy & data", "Конфиденциальность")); info(Studio.t("Local storage", "Локальное хранение"), Studio.t("Profiles, learning activity and reflections are stored on this device. Voice recordings are saved in the app sandbox, excluded from backup. Use fictional workplace details.", "Профили, активность и рефлексия хранятся на устройстве. Голосовые записи — в контейнере приложения, исключены из резервных копий. Используй вымышленные рабочие данные.")); info(Studio.t("Speech recognition", "Распознавание речи"), Studio.t("The app uses Apple Speech. Local processing is required when selected and available. Network recognition may send speech to Apple and needs explicit approval.", "Используется Apple Speech. При выборе локального режима и его доступности обработка только на устройстве. Сетевая обработка может передавать речь Apple и требует отдельного согласия.")); info(Studio.t("Cloud services", "Облако"), Studio.t("Google, Claude and payments are not connected. No app analytics service is integrated.", "Google, Claude и платежи не подключены. Внешняя аналитика не интегрирована.")); action(Studio.t("Clear learning activity", "Очистить учебную историю")) { [weak self] in self?.confirm(Studio.t("Clear activity?", "Очистить историю?"), Studio.t("Account and journal are retained.", "Аккаунт и заметки сохранятся.")) { [weak self] in UserDefaults.standard.removeObject(forKey: PracticeHistory.key); UserDefaults.standard.removeObject(forKey: LessonCatalog.key); self?.alert("Praxis Lab", Studio.t("Activity cleared.", "История очищена.")) } } }
+    override func viewDidLoad() { super.viewDidLoad(); heading(Studio.t("Privacy & data", "Конфиденциальность")); info(Studio.t("Local storage", "Локальное хранение"), Studio.t("Profiles, learning activity and reflections are stored on this device. Voice recordings are saved in the app sandbox, excluded from backup. Use fictional workplace details.", "Профили, активность и рефлексия хранятся на устройстве. Голосовые записи — в контейнере приложения, исключены из резервных копий. Используй вымышленные рабочие данные.")); info(Studio.t("Speech recognition", "Распознавание речи"), Studio.t("The app uses Apple Speech. Local processing is required when selected and available. Network recognition may send speech to Apple and needs explicit approval.", "Используется Apple Speech. При выборе локального режима и его доступности обработка только на устройстве. Сетевая обработка может передавать речь Apple и требует отдельного согласия.")); info(Studio.t("Cloud services", "Облако"), Studio.t("Messages are stored locally; other test accounts on this device can receive personal messages. Google, Claude and payments are not connected.", "Переписка хранится локально; другие тестовые аккаунты на устройстве могут получать личные сообщения. Google, Claude и платежи не подключены.")); action(Studio.t("Clear learning activity", "Очистить учебную историю")) { [weak self] in self?.confirm(Studio.t("Clear activity?", "Очистить историю?"), Studio.t("Account and journal are retained.", "Аккаунт и заметки сохранятся.")) { [weak self] in UserDefaults.standard.removeObject(forKey: PracticeHistory.key); UserDefaults.standard.removeObject(forKey: LessonCatalog.key); self?.alert("Praxis Lab", Studio.t("Activity cleared.", "История очищена.")) } } }
 }
 final class AboutController: RefreshPage {
     override func viewDidLoad() { super.viewDidLoad(); heading("Praxis Lab"); info("K&D Praxis", "From Knowledge to Performance."); info(Studio.t("Version", "Версия"), "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.1") Alpha (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "6"))"); info(Studio.t("Technical configuration", "Техническая конфигурация"), "Swift · UIKit · Praxis UI\nARM64 · iOS 18.5 SDK (target)\niOS 12.0+ (experimental)\nPraxis · \(Bundle.main.bundleIdentifier ?? "")"); detail("© 2026 K&D Praxis · Internal prototype") }
