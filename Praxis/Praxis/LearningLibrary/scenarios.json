@@ -1,0 +1,200 @@
+[
+  {
+    "titleEN": "Employee underperformance",
+    "titleRU": "Низкая результативность сотрудника",
+    "briefEN": "Two reports were late this week. Explore the causes and agree on a measurable next step.",
+    "briefRU": "Два отчёта сданы поздно. Выясни причины и согласуй измеримый следующий шаг.",
+    "openerEN": "I thought my work was going well.",
+    "openerRU": "Я думал, что хорошо справляюсь.",
+    "repliesEN": [
+      "Which report was a problem?",
+      "I was also covering for a colleague.",
+      "How should I prioritise these requests?",
+      "Could we agree on an earlier check-in?",
+      "I can flag competing deadlines next time."
+    ],
+    "repliesRU": [
+      "Какой отчёт был проблемой?",
+      "Я ещё подменял коллегу.",
+      "Как расставлять приоритеты?",
+      "Можем договориться о ранней проверке?",
+      "В следующий раз сообщу о конфликте сроков."
+    ]
+  },
+  {
+    "titleEN": "Resistance to feedback",
+    "titleRU": "Сопротивление обратной связи",
+    "briefEN": "A team member disputes a customer complaint. Listen, separate facts from interpretations and find common ground.",
+    "briefRU": "Сотрудник оспаривает жалобу клиента. Отдели факты от интерпретаций и найди общее решение.",
+    "openerEN": "I don’t think that feedback is fair.",
+    "openerRU": "Я не считаю эту обратную связь справедливой.",
+    "repliesEN": [
+      "Were you there when it happened?",
+      "The customer was already upset.",
+      "What exactly could I have said differently?",
+      "Can we review the incident together?",
+      "I will try that approach next time."
+    ],
+    "repliesRU": [
+      "Ты присутствовал при этом?",
+      "Клиент уже был недоволен.",
+      "Что именно можно было сказать иначе?",
+      "Можем вместе разобрать ситуацию?",
+      "Попробую этот подход в следующий раз."
+    ]
+  },
+  {
+    "titleEN": "Repeated lateness",
+    "titleRU": "Систематические опоздания",
+    "briefEN": "A colleague arrived late to three handovers. Address the effect on the team without making assumptions.",
+    "briefRU": "Коллега трижды опоздал на передачу смены. Обсуди последствия для команды без предположений.",
+    "openerEN": "Traffic has been terrible lately.",
+    "openerRU": "В последнее время ужасные пробки.",
+    "repliesEN": [
+      "It was only a few minutes.",
+      "I understand the team had to wait.",
+      "Would arriving ten minutes earlier help?",
+      "What should I do if I am delayed?",
+      "Let’s review my arrival times next week."
+    ],
+    "repliesRU": [
+      "Это было всего несколько минут.",
+      "Понимаю, что команда ждала.",
+      "Поможет, если выходить на десять минут раньше?",
+      "Что делать, если задерживаюсь?",
+      "Проверим время прихода на следующей неделе."
+    ]
+  },
+  {
+    "titleEN": "Escalating customer conflict",
+    "titleRU": "Эскалация конфликта с клиентом",
+    "briefEN": "A customer is angry about an unexpected delay. Acknowledge the impact and offer realistic options without promising an outcome.",
+    "briefRU": "Клиент сердится из-за задержки. Признай неудобство и предложи реальные варианты без необоснованных обещаний.",
+    "openerEN": "Nobody has told me what is happening!",
+    "openerRU": "Мне никто не сказал, что происходит!",
+    "repliesEN": [
+      "I have been waiting for an hour.",
+      "When will you actually have an update?",
+      "What options do I have right now?",
+      "I need someone to take responsibility.",
+      "All right, please tell me when you know more."
+    ],
+    "repliesRU": [
+      "Я жду уже час.",
+      "Когда появится новая информация?",
+      "Какие варианты есть прямо сейчас?",
+      "Мне нужно, чтобы кто-то взял ответственность.",
+      "Хорошо, сообщи, когда узнаешь больше."
+    ]
+  },
+  {
+    "titleEN": "Delegation and ownership",
+    "titleRU": "Делегирование и ответственность",
+    "briefEN": "A capable employee is unsure who owns a new project. Clarify outcomes, authority and checkpoints.",
+    "briefRU": "Сотрудник не понимает, за что отвечает в новом проекте. Согласуй результат, полномочия и контрольные точки.",
+    "openerEN": "I can do it, but I am not sure what you expect.",
+    "openerRU": "Могу сделать, но не понимаю ожиданий.",
+    "repliesEN": [
+      "What does the finished work look like?",
+      "Can I make decisions without approval?",
+      "I may need support from another team.",
+      "When should I check in with you?",
+      "I will send a short plan tomorrow."
+    ],
+    "repliesRU": [
+      "Как должен выглядеть результат?",
+      "Могу принимать решения самостоятельно?",
+      "Может понадобиться помощь другой команды.",
+      "Когда сверяться с тобой?",
+      "Завтра отправлю короткий план."
+    ]
+  },
+  {
+    "titleEN": "Coaching after a mistake",
+    "titleRU": "Коучинг после ошибки",
+    "briefEN": "A colleague made an avoidable error and is discouraged. Help them reflect and identify a prevention step.",
+    "briefRU": "Коллега допустил ошибку и расстроен. Помоги проанализировать ситуацию и выбрать шаг профилактики.",
+    "openerEN": "I know I made a mistake. I feel terrible.",
+    "openerRU": "Я знаю, что ошибся. Очень неприятно.",
+    "repliesEN": [
+      "I was trying to finish quickly.",
+      "I skipped the last review.",
+      "I could build a checklist.",
+      "Could someone review my first attempt?",
+      "I will test the checklist this week."
+    ],
+    "repliesRU": [
+      "Я пытался закончить быстрее.",
+      "Пропустил финальную проверку.",
+      "Можно составить чек-лист.",
+      "Кто-нибудь сможет проверить первую попытку?",
+      "Протестирую чек-лист на этой неделе."
+    ]
+  },
+  {
+    "titleEN": "Executive briefing",
+    "titleRU": "Брифинг для руководства",
+    "briefEN": "A senior leader asks why a training initiative matters. Give a concise recommendation, evidence and a decision request.",
+    "briefRU": "Руководитель спрашивает, зачем нужна программа обучения. Дай краткую рекомендацию, данные и запрос на решение.",
+    "openerEN": "We have two minutes. What decision do you need?",
+    "openerRU": "У нас две минуты. Какое решение нужно?",
+    "repliesEN": [
+      "What business problem does this address?",
+      "How will you measure the impact?",
+      "What would a smaller pilot cost?",
+      "What risk are we accepting?",
+      "Send me the decision and next steps."
+    ],
+    "repliesRU": [
+      "Какую бизнес-проблему решаем?",
+      "Как измерим эффект?",
+      "Сколько будет стоить небольшой пилот?",
+      "Какой риск принимаем?",
+      "Отправь решение и следующие шаги."
+    ]
+  },
+  {
+    "titleEN": "Cross-team disagreement",
+    "titleRU": "Разногласие между командами",
+    "briefEN": "Two teams disagree on priorities. Explore each constraint and propose a joint decision.",
+    "briefRU": "Две команды не согласны по приоритетам. Выясни ограничения и предложи совместное решение.",
+    "openerEN": "Your deadline is not our top priority.",
+    "openerRU": "Ваш срок для нас не главный приоритет.",
+    "repliesEN": [
+      "We have another release this week.",
+      "Which part is genuinely urgent?",
+      "Could we split the work?",
+      "Who can approve a new timeline?",
+      "Let’s document the agreed priorities."
+    ],
+    "repliesRU": [
+      "На этой неделе у нас другой релиз.",
+      "Какая часть действительно срочная?",
+      "Можем разделить работу?",
+      "Кто может утвердить новый срок?",
+      "Зафиксируем согласованные приоритеты."
+    ]
+  },
+  {
+    "titleEN": "Speaking up about safety",
+    "titleRU": "Сообщение о риске безопасности",
+    "briefEN": "A colleague is unsure whether to report a potential hazard. Invite factual reporting using the organisation’s established process.",
+    "briefRU": "Коллега сомневается, сообщать ли о потенциальной опасности. Поддержи сообщение о фактах по установленной процедуре организации.",
+    "openerEN": "I’m not sure this is worth reporting.",
+    "openerRU": "Не уверен, что об этом стоит сообщать.",
+    "repliesEN": [
+      "Nothing actually happened.",
+      "What facts should I include?",
+      "I do not want to blame anyone.",
+      "Can we check the reporting procedure?",
+      "I will document what I observed."
+    ],
+    "repliesRU": [
+      "Ничего ведь не произошло.",
+      "Какие факты указать?",
+      "Не хочу никого обвинять.",
+      "Можем проверить процедуру?",
+      "Зафиксирую то, что наблюдал."
+    ]
+  }
+]

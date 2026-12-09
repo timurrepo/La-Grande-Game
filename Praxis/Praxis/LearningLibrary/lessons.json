@@ -40,5 +40,47 @@
     "titleRU": "Коммуникация с руководством",
     "textEN": "Imagine you have one minute to brief a director about a training pilot. Begin with the decision you need, not the entire history. For example, we recommend a four-week pilot with two teams. The purpose is to test whether repeated practice changes observable behavior. We have not yet measured business impact. The main risk is low participation, so managers will schedule protected practice time. Today we need approval to recruit the two teams. Notice how this separates evidence from assumptions and ends with an explicit request. Practice presenting a current project in four sentences: recommendation, evidence, risk and decision. Time yourself, then remove details that do not change the decision.",
     "textRU": "Представьте, что у вас одна минута для доклада директору о пилотном обучении. Начните с решения, которое необходимо принять, а не с полной истории проекта. Например: мы рекомендуем четырёхнедельный пилот с двумя командами. Цель — проверить, меняет ли повторная практика наблюдаемое поведение. Влияние на бизнес пока не измерялось. Главный риск — низкая вовлечённость, поэтому руководители выделят время для практики. Сегодня необходимо одобрение на привлечение двух команд. Здесь факты отделены от предположений, а в конце сформулирован запрос. Упражнение: представьте текущий проект четырьмя фразами — рекомендация, доказательства, риск и решение. Засеките время и уберите детали, которые не влияют на решение."
+  },
+  {
+    "id": 7,
+    "titleEN": "Asking better questions",
+    "titleRU": "Сильные вопросы",
+    "textEN": "When someone describes a problem, resist the urge to offer a solution immediately. Ask what they have tried, what outcome they need and what constraints matter. A question that starts with what or how often invites more detail than a yes-or-no question. Try it: turn “Did you follow the process?” into a neutral question about what happened. Then ask one follow-up that tests your understanding.",
+    "textRU": "Когда коллега описывает проблему, не спеши предлагать решение. Спроси, что уже пробовали, какой результат нужен и какие есть ограничения. Вопросы со словами что и как часто помогают получить больше информации, чем вопросы с ответом да или нет. Упражнение: преобразуй вопрос «Ты соблюдал процедуру?» в нейтральный вопрос о том, что произошло. Затем уточни, правильно ли понял ответ."
+  },
+  {
+    "id": 8,
+    "titleEN": "Separating facts from assumptions",
+    "titleRU": "Факты и предположения",
+    "textEN": "A missed deadline is an observable event; assuming that someone does not care is an interpretation. In a performance discussion, write down the evidence before naming the concern. Ask for context and acknowledge when you do not know something. Practice: choose one frustrating event, list two observable facts and one assumption. Rewrite the assumption as an open question.",
+    "textRU": "Пропущенный срок — наблюдаемое событие; мысль, что человеку всё равно, — интерпретация. Перед разговором о результативности запиши факты. Спроси о контексте и признай, чего не знаешь. Упражнение: выбери неприятную ситуацию, запиши два наблюдаемых факта и одно предположение. Переформулируй предположение в открытый вопрос."
+  },
+  {
+    "id": 9,
+    "titleEN": "Setting a measurable agreement",
+    "titleRU": "Измеримая договорённость",
+    "textEN": "A useful agreement specifies the outcome, owner, time and evidence of completion. Avoid vague promises such as “I will improve communication.” Instead agree on a concrete action, for example sending a short status update every Friday by noon for the next month. Practice: choose a vague commitment and rewrite it as one observable action with a review date.",
+    "textRU": "Полезная договорённость определяет результат, ответственного, срок и признак выполнения. Избегай расплывчатых обещаний вроде «Улучшу коммуникацию». Согласуй конкретное действие: например, отправлять короткий статус каждую пятницу до полудня в течение месяца. Упражнение: преобразуй неопределённое обещание в наблюдаемое действие с датой проверки."
+  },
+  {
+    "id": 10,
+    "titleEN": "Coaching after an error",
+    "titleRU": "Коучинг после ошибки",
+    "textEN": "Start by making the purpose clear: learn from the event and prevent recurrence. Ask the colleague to reconstruct the situation, identify what was within their control and propose one change. If a formal safety or reporting procedure applies, follow it rather than replacing it with coaching. Practice: write three neutral questions and one follow-up checkpoint.",
+    "textRU": "Обозначь цель: извлечь урок и предупредить повторение. Попроси коллегу восстановить события, определить, что зависело от него, и предложить одно изменение. Если предусмотрена формальная процедура безопасности или рапортирования, следуй ей, а не заменяй коучингом. Упражнение: напиши три нейтральных вопроса и одну контрольную точку."
+  },
+  {
+    "id": 11,
+    "titleEN": "Handling disagreement",
+    "titleRU": "Работа с разногласиями",
+    "textEN": "When two people disagree, identify the decision they need to make rather than debating every position. Ask what each side is trying to protect. Summarise common ground and name the unresolved trade-off. Practice: write a two-sentence summary of a disagreement without assigning blame, followed by two feasible options.",
+    "textRU": "При разногласии определи, какое решение нужно принять, вместо спора обо всех позициях. Спроси, что каждая сторона стремится сохранить. Обозначь общие интересы и нерешённый компромисс. Упражнение: опиши разногласие двумя предложениями без обвинений, затем предложи два реалистичных варианта."
+  },
+  {
+    "id": 12,
+    "titleEN": "Practising a concise briefing",
+    "titleRU": "Краткий управленческий брифинг",
+    "textEN": "Open with the decision you need, then give the essential evidence and the recommended next step. If evidence is incomplete, distinguish facts from estimates. Avoid packing every detail into the opening. Practice: explain a project in thirty seconds using the structure decision, reason, next step. Record yourself, listen back and remove one unnecessary detail.",
+    "textRU": "Начни с решения, которое требуется, затем дай основные данные и рекомендуемый следующий шаг. Если данных недостаточно, отдели факты от оценок. Не включай все подробности в начало. Упражнение: объясни проект за тридцать секунд по структуре решение, причина, следующий шаг. Запиши себя, прослушай запись и убери одну лишнюю деталь."
   }
 ]

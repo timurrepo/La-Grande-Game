@@ -1,29 +1,58 @@
-# Praxis Lab — 0.1.1 Alpha (4)
+# Praxis Lab — 0.1.1 Alpha (6) · Full Refresh
+K&D Praxis · Swift / UIKit / Praxis UI. Executable: Praxis. Display name: Praxis Lab.
+Bundle identifier: `com.karakozduisenbayevapraxis.praxislaboratoryartificialintelligence`.
 
-Native UIKit prototype for K&D Praxis. Executable: Praxis. Bundle ID: com.karakozduisenbayevapraxis.praxislaboratoryartificialintelligence.
+## Run on a Mac
+1. Unzip and open `Praxis.xcodeproj` in Xcode 16.4 (iOS 18.5 SDK). The shared Praxis scheme is included. Choose an iPhone or iPad simulator and press Cmd+R. For physical devices choose your signing team.
+2. The deployment target is 12.0 **as a compatibility goal**. Xcode 16.4 may warn or reject unsupported deployment configurations; the setting is intentionally retained. SDK is determined by installed Xcode; no compatibility or successful build is claimed.
+3. The project uses UIKit only (no SwiftUI, no Liquid Glass), arm64 for physical iOS devices and Xcode defaults for simulator architectures. It uses no external packages. No Google or Claude keys are bundled.
+4. Register with a fictional email and a test password of at least 8 characters. Local accounts are not verified cloud identities. Do not enter real passwords or confidential workplace information.
 
-## Run
-1. Unzip on a Mac and open Praxis.xcodeproj (not a Swift Playgrounds project).
-2. Select the Praxis scheme and an iPhone or iPad simulator; press Cmd+R. For a real device choose your signing team in Signing & Capabilities.
-3. The project retains deployment target 12.0 as an experimental goal. Modern Xcode may require raising it to a supported value (e.g. 15.0 for Xcode 26). SDK is selected by installed Xcode. No iOS 12 runtime compatibility claim is made.
-4. Create a fictional local account with a unique email and at least eight characters for its test password. Google OAuth is a labeled placeholder. No network access or payment is implemented.
+## Screen inventory (30 UI templates)
+The shared auth controller provides separate sign-in and registration screens. Repeated lesson, scenario, DLC and recording details use templates, not inflated screen counts. The tab shell is not counted.
 
-## Features
-Local registration/login using Keychain and PBKDF2, local session, home, practice, progress and profile tabs. Three scripted practice scenarios with a five-message demo limit; no AI scores. History is per local account. EN/RU workspace and primary authentication screens; custom light/dark palette, including manual dark mode on iOS 12 (unverified on device). System appearance on iOS 13+. Some validation messages remain English. Offline learning library includes six original draft lessons in both languages, transcripts, exercises, synthetic speech audio (12 AAC files), playback controls and per-account completion state. Audio is generated with eSpeak, not a human recording. App icon assets are original geometric artwork.
+1. Welcome
+2. Sign in
+3. Register
+4. Home
+5. Practice / scenario & difficulty configuration
+6. Conversation
+7. Session summary
+8. Progress / history
+9. Session detail / transcript
+10. Learning library
+11. Lesson / narration player
+12. Lesson search
+13. Saved lessons
+14. Profile
+15. Edit profile
+16. Weekly goals
+17. Reflection journal
+18. Create / edit reflection
+19. Account & security
+20. Change password
+21. Delete local account
+22. Settings (theme and language)
+23. Privacy & data
+24. About
+25. Help
+26. Plans & add-ons preview
+27. Add-on detail preview
+28. Voice studio / recording library
+29. Recording detail / editable transcript
+30. Voice settings / voice audition
 
-## Testing checklist
-- Register, log out, log in again; invalid password and duplicate email should fail.
-- Switch workspace language and theme. Check text wrapping on narrow iPhone and iPad.
-- Open Practice, choose scenario and difficulty, send one or more replies, finish; inspect Progress.
-- Open Offline learning library from Home, play/pause/seek audio, mark completed; return to check count. Repeat in Russian.
-- Verify history and lesson completion are separate for two fictional accounts.
-- Verify Google button explains the missing OAuth configuration.
+## Features and limits
+- Custom Praxis UI header, tab dock, cards, buttons and text fields, with native UIKit input and accessibility. Light/dark themes, including manual dark mode on iOS 12; system theme on iOS 13+. EN/RU interface; some platform errors and technical labels are English.
+- Local registration and login; PBKDF2 password verifier stored in Keychain. Profiles, goals, bookmarks, journal, lesson completion, and practice history are separate per account; stored in UserDefaults, not a secure production database. Local session persistence, password change, account deletion, and learning-history reset. Deletion of separate storage components is not transactional.
+- Nine bilingual scripted workplace scenarios (three original categories and six new ones), five responses per demo; difficulty changes two scripted responses. These are not AI-generated or evaluated conversations. History contains actual session duration, difficulty, and transcript for new sessions; old records remain readable. No fake competency scores. Twelve bilingual draft lessons, bookmark/search and completion tracking. Product owner should review educational material before release.
+- Voice studio: microphone permission on demand, mono AAC, 60-second recording cap, live level meter and elapsed time; recordings kept in the per-account application support directory, excluded from backup. Playback/seek, delete, speech-to-text, transcript editing, saving/copying, and insertion into a practice reply. Recording stops when leaving its screen. No live AI voice conversation.
+- Speech recognition via Apple Speech: when iOS 13+ and the recognizer supports on-device processing, the request requires it. Otherwise the app requests separate approval before allowing network recognition. Speech permissions, language availability and internet requirements vary by device. Recognition may fail; recordings and manual editing remain available. Apple may receive speech when network recognition is explicitly approved. No cloud API from Praxis is used.
+- Offline lesson narration: installed Apple voices, preference and voice preview, speed and play/pause. Optional reviewed bundled MP3/M4A preferred when present. No eSpeak or externally generated studio narration included. Audio quality varies with installed voices.
+- Google Sign-In is explicitly unconnected; no Apple sign-in. Store is a preview (no prices, charges or entitlement grants). Claude, cloud identity, server quotas and transactions are not implemented.
 
-## Limitations
-Swift source syntax parsed on Linux; plist files linted. No Apple SDK, simulator, Xcode build, signing or on-device tests were available. The prior selector conflict was corrected by renaming the scenario handler. This is a native Xcode project, not a drop-in ContentView.swift file. Difficulty selection currently labels the demo and does not implement AI difficulty. Claude, server limits, DLC transactions and cloud accounts remain future work. Audio and educational material are prototype drafts, for review by the product owner. Do not use real passwords or confidential workplace data in the prototype.
+## Optional studio narration
+Place approved recordings in `Praxis/LearningLibrary/lesson-N-en.mp3` / `lesson-N-ru.mp3` (or m4a), N=1..12. The folder is already in target resources. Use the existing `Tools/generate_narration.py` with authorized ElevenLabs credentials if desired; start with `--lesson 1 --dry-run`, remove dry-run only when ready to spend credits. API key stays on the developer machine; never bundle it. Review voice rights and quality. No generated recordings included.
 
-## Build 4 — K&D Praxis UI
-- No SwiftUI imports or ContentView. PraxisUI.swift contains original UIKit components: header, tab dock, buttons, fields, surfaces, theme tokens.
-- WorkspaceTabs is a custom UIViewController container; hidden UINavigationController instances handle push/pop. System controls such as keyboard, text editing, slider, and segmented control remain UIKit for accessibility and compatibility.
-- All main screens use a persistent branded header; the four-tab dock uses original drawn icons.
-- Test tab switching, back navigation, keyboard, dark mode, and rotation on real devices. The UI has not been rendered or typechecked against an Apple SDK here.
+## QA
+See `TESTING.md`. `python3 Tools/check_project.py` validates the resource catalog, build references, app metadata, route definitions and archive contents locally. Swift syntax was parsed with Linux Swift; plist syntax validated. UIKit/AVFoundation/Speech were not typechecked, compiled or run using Apple's SDK. Xcode simulator/device and actual audio/recognition tests are pending.

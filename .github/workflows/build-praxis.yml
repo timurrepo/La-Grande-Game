@@ -52,9 +52,9 @@ jobs:
           mkdir -p Payload
           cp -R build/Release-iphoneos/Praxis.app Payload/
           /usr/libexec/PlistBuddy -c "Print :DTSDKName" Payload/Praxis.app/Info.plist
-          zip -qry Praxis-SDK18.5.ipa Payload
+          zip -qry Praxis-Build6-SDK18.5.ipa Payload
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Praxis-ipa-SDK18.5
-          path: Praxis-SDK18.5.ipa
+          name: Praxis-Build6-ipa-SDK18.5
+          path: Praxis-Build6-SDK18.5.ipa

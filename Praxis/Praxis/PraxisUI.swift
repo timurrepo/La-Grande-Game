@@ -68,7 +68,7 @@ final class PraxisHeader: UIView {
             button.widthAnchor.constraint(equalToConstant: 44).isActive = true; button.heightAnchor.constraint(equalToConstant: 44).isActive = true; row.addArrangedSubview(button)
         }
         brand.setContentHuggingPriority(.required, for: .horizontal); row.addArrangedSubview(brand); row.addArrangedSubview(UIView())
-        let name = Accounts.shared.current?.name ?? ""; let initials = name.split(separator: " ").prefix(2).map { String($0.prefix(1)) }.joined().uppercased()
+        let name = Accounts.shared.current == nil ? "" : WorkspaceData.value.name; let initials = name.split(separator: " ").prefix(2).map { String($0.prefix(1)) }.joined().uppercased()
         if !initials.isEmpty {
             let avatar = Studio.text(initials, 15, .medium, color: .white); avatar.textAlignment = .center; avatar.backgroundColor = PraxisDesign.slate; avatar.layer.cornerRadius = 19; avatar.clipsToBounds = true; avatar.widthAnchor.constraint(equalToConstant: 38).isActive = true; avatar.heightAnchor.constraint(equalToConstant: 38).isActive = true; row.addArrangedSubview(avatar)
         }

@@ -48,5 +48,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record a practice response when you choose to use the microphone.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Transcribe your selected voice recording into editable practice text.</string>
 </dict>
 </plist>

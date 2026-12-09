@@ -47,5 +47,20 @@ final class Accounts {
         guard let account = read(email), try derive(password, salt: account.salt) == account.hash else { throw AccountError.invalid }
         defaults.set(email, forKey: "praxis.session")
     }
+    func changePassword(old: String, new: String) throws {
+        guard let account = current, try derive(old, salt: account.salt) == account.hash, new.count >= 8 else { throw AccountError.invalid }
+        var salt = Data(count: 16); let count = salt.count
+        guard salt.withUnsafeMutableBytes({ SecRandomCopyBytes(kSecRandomDefault, count, $0.baseAddress!) }) == errSecSuccess else { throw AccountError.storage }
+        let replacement = Account(name: account.name, email: account.email, salt: salt, hash: try derive(new, salt: salt))
+        let data = try JSONEncoder().encode(replacement)
+        guard SecItemUpdate(key(account.email) as CFDictionary, [kSecValueData as String:data] as CFDictionary) == errSecSuccess else { throw AccountError.storage }
+    }
+    func deleteCurrent(password: String) throws {
+        guard let account = current, try derive(password, salt: account.salt) == account.hash else { throw AccountError.invalid }
+        let keys = [WorkspaceData.key, PracticeHistory.key, LessonCatalog.key]
+        try VoiceFiles.erase()
+        guard SecItemDelete(key(account.email) as CFDictionary) == errSecSuccess else { throw AccountError.storage }
+        keys.forEach { defaults.removeObject(forKey: $0) }; logout()
+    }
     func logout() { defaults.removeObject(forKey: "praxis.session") }
 }
