@@ -1,4 +1,4 @@
-# Praxis Lab — 0.1.1 Alpha (7) · Interface & Messages
+# Praxis Lab — 0.1.1 Alpha (8) · Layout Hotfix
 K&D Praxis · Swift / UIKit / Praxis UI. Executable: Praxis. Display name: Praxis Lab.
 Bundle identifier: `com.karakozduisenbayevapraxis.praxislaboratoryartificialintelligence`.
 
@@ -7,6 +7,11 @@ Bundle identifier: `com.karakozduisenbayevapraxis.praxislaboratoryartificialinte
 2. The deployment target is 12.0 **as a compatibility goal**. Xcode 16.4 may warn or reject unsupported deployment configurations; the setting is intentionally retained. SDK is determined by installed Xcode; no compatibility or successful build is claimed.
 3. The project uses UIKit only (no SwiftUI, no Liquid Glass), arm64 for physical iOS devices and Xcode defaults for simulator architectures. It uses no external packages. No Google or Claude keys are bundled.
 4. Register with a fictional email and a test password of at least 8 characters. Local accounts are not verified cloud identities. Do not enter real passwords or confidential workplace information.
+
+## Build 8: layout hotfix
+Build 7 could collapse all PageController content into a narrow column because the stack width was optional and the horizontal scrolling content guide was not fully constrained. Build 8 pins a content view to all four scroll content edges, requires its width to match the viewport, and pins the stack to both horizontal margins. On phones the margins are normally 20 pt; on wide layouts the content is capped at 640 pt. Layout adapts to rotation and split view. Navigation, local accounts, messages, lessons and data formats are unchanged. No cloud services added.
+
+The runtime layout has not been tested here. To enable optional debug width mismatch logs, add `-PraxisLayoutDiagnostics YES` to the Xcode Run scheme arguments. See TESTING.md for device regression checks.
 
 ## Screen inventory (43 UI templates)
 The shared auth controller provides separate sign-in and registration screens. Repeated lesson, scenario, DLC and recording details use templates, not inflated screen counts. The tab shell is not counted.

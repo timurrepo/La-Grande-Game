@@ -9,15 +9,15 @@ final class PraxisRow: UIControl {
     private let handler: () -> Void
     init(_ title: String, subtitle: String? = nil, trailing: String = "›", avatar: String? = nil, action: @escaping () -> Void) {
         handler = action; super.init(frame: .zero)
-        let main = Studio.text(title, 16, .medium)
+        let main = Studio.text(title, 16, .medium); main.lineBreakMode = .byWordWrapping
         var labels: [UIView] = [main]
-        if let subtitle = subtitle, !subtitle.isEmpty { let sub = Studio.text(subtitle, 13, color: Theme.secondary); sub.numberOfLines = 2; labels.append(sub) }
-        let body = Studio.group(labels, spacing: 4); var parts: [UIView] = []
+        if let subtitle = subtitle, !subtitle.isEmpty { let sub = Studio.text(subtitle, 13, color: Theme.secondary); sub.numberOfLines = 2; sub.lineBreakMode = .byTruncatingTail; labels.append(sub) }
+        let body = Studio.group(labels, spacing: 4); body.setContentHuggingPriority(.defaultLow, for: .horizontal); var parts: [UIView] = []
         if let avatar = avatar {
             let mark = Studio.text(avatar, 15, .semibold, color: PraxisDesign.accent); mark.textAlignment = .center; mark.backgroundColor = PraxisDesign.accent.withAlphaComponent(0.12); mark.layer.cornerRadius = 19; mark.clipsToBounds = true; mark.widthAnchor.constraint(equalToConstant: 38).isActive = true; mark.heightAnchor.constraint(equalToConstant: 38).isActive = true; parts.append(mark)
         }
         parts.append(body)
-        if !trailing.isEmpty { let end = Studio.text(trailing, 15, .medium, color: Theme.secondary); end.setContentHuggingPriority(.required, for: .horizontal); parts.append(end) }
+        if !trailing.isEmpty { let end = Studio.text(trailing, 15, .medium, color: Theme.secondary); end.setContentHuggingPriority(.required, for: .horizontal); end.setContentCompressionResistancePriority(.required, for: .horizontal); end.numberOfLines = 1; parts.append(end) }
         let row = Studio.group(parts, axis: .horizontal, spacing: 12); row.alignment = .center; row.isUserInteractionEnabled = false; row.translatesAutoresizingMaskIntoConstraints = false; addSubview(row)
         let line = UIView(); line.backgroundColor = PraxisDesign.border; line.translatesAutoresizingMaskIntoConstraints = false; addSubview(line)
         NSLayoutConstraint.activate([heightAnchor.constraint(greaterThanOrEqualToConstant: 54),row.leadingAnchor.constraint(equalTo: leadingAnchor,constant: 2),row.trailingAnchor.constraint(equalTo: trailingAnchor,constant: -2),row.topAnchor.constraint(equalTo: topAnchor,constant: 9),row.bottomAnchor.constraint(equalTo: bottomAnchor,constant: -9),line.leadingAnchor.constraint(equalTo: body.leadingAnchor),line.trailingAnchor.constraint(equalTo: trailingAnchor),line.bottomAnchor.constraint(equalTo: bottomAnchor),line.heightAnchor.constraint(equalToConstant: 1 / UIScreen.main.scale)])

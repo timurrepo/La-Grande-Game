@@ -10,22 +10,108 @@ enum Theme {
 }
 class PageController: UIViewController {
     let stack = UIStackView()
+    private let scroll = UIScrollView()
+    private let content = UIView()
+    private var headerLeading: NSLayoutConstraint!
+    private var headerTrailing: NSLayoutConstraint!
+    private var pageLeading: NSLayoutConstraint!
+    private var pageTrailing: NSLayoutConstraint!
+    private let pageInset: CGFloat = 20
+    private let maximumPageWidth: CGFloat = 640
+
     override func viewDidLoad() {
-        super.viewDidLoad(); view.backgroundColor = Theme.background
-        let scroll = UIScrollView(); scroll.translatesAutoresizingMaskIntoConstraints = false; scroll.keyboardDismissMode = .interactive
-        let header = PraxisHeader(back: (navigationController?.viewControllers.first !== self) && navigationController != nil, target: self, action: #selector(goBack)); header.translatesAutoresizingMaskIntoConstraints = false
+        super.viewDidLoad()
+        view.backgroundColor = Theme.background
+        let safe = view.safeAreaLayoutGuide
+        let header = PraxisHeader(back: navigationController != nil && navigationController?.viewControllers.first !== self, target: self, action: #selector(goBack))
+        header.translatesAutoresizingMaskIntoConstraints = false
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        scroll.keyboardDismissMode = .interactive
+        scroll.contentInsetAdjustmentBehavior = .never
+        scroll.alwaysBounceVertical = true
+        scroll.showsHorizontalScrollIndicator = false
+        content.translatesAutoresizingMaskIntoConstraints = false
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.axis = .vertical
+        stack.alignment = .fill
+        stack.distribution = .fill
+        stack.spacing = 12
         view.addSubview(header)
-        let headerWidth = header.widthAnchor.constraint(equalTo: view.safeAreaLayoutGuide.widthAnchor, constant: -32); headerWidth.priority = .defaultHigh
-        NSLayoutConstraint.activate([header.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),header.centerXAnchor.constraint(equalTo: view.centerXAnchor),header.widthAnchor.constraint(lessThanOrEqualToConstant: 560),header.widthAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.widthAnchor, constant: -32),headerWidth])
-        view.addSubview(scroll); stack.axis = .vertical; stack.spacing = 12; stack.translatesAutoresizingMaskIntoConstraints = false; scroll.addSubview(stack)
-        NSLayoutConstraint.activate([scroll.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 8), scroll.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor), scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor), scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor), stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 14), stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -32), stack.centerXAnchor.constraint(equalTo: scroll.frameLayoutGuide.centerXAnchor), stack.widthAnchor.constraint(lessThanOrEqualToConstant: 560), stack.widthAnchor.constraint(lessThanOrEqualTo: scroll.frameLayoutGuide.widthAnchor, constant: -32)])
-        let width = stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -32); width.priority = .defaultHigh; width.isActive = true
+        view.addSubview(scroll)
+        scroll.addSubview(content)
+        content.addSubview(stack)
+
+        // The scrolling content must have the exact viewport width.
+        // Never let intrinsic label widths or optional constraints choose it.
+        headerLeading = header.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: pageInset)
+        headerTrailing = header.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -pageInset)
+        pageLeading = stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: pageInset)
+        pageTrailing = stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -pageInset)
+        NSLayoutConstraint.activate([
+            headerLeading, headerTrailing,
+            header.topAnchor.constraint(equalTo: safe.topAnchor, constant: 8),
+            scroll.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 8),
+            scroll.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
+            scroll.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
+            content.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+            content.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            content.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+            content.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
+            pageLeading, pageTrailing,
+            stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 14),
+            stack.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -32)
+        ])
         NotificationCenter.default.addObserver(self, selector: #selector(keyboard(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
     }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        // On iPhone use the full safe width minus margins; on iPad keep a readable column.
+        // Recalculate on rotation and split-view resizing, not from UIScreen.main.
+        let width = view.bounds.width - view.safeAreaInsets.left - view.safeAreaInsets.right
+        guard width > 0, pageLeading != nil else { return }
+        let inset = min(max(pageInset, (width - maximumPageWidth) / 2), width / 4)
+        if abs(pageLeading.constant - inset) > 0.5 {
+            pageLeading.constant = inset
+            pageTrailing.constant = -inset
+            headerLeading.constant = inset
+            headerTrailing.constant = -inset
+        }
+    }
+
+    #if DEBUG
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // Opt-in diagnostics from the Xcode scheme: -PraxisLayoutDiagnostics YES.
+        guard UserDefaults.standard.bool(forKey: "PraxisLayoutDiagnostics"),
+              scroll.bounds.width > 100, !stack.arrangedSubviews.isEmpty else { return }
+        let expected = scroll.bounds.width - pageLeading.constant + pageTrailing.constant
+        if abs(stack.bounds.width - expected) > 1 || abs(content.bounds.width - scroll.bounds.width) > 1 {
+            NSLog("Praxis layout mismatch: %@ viewport=%.1f content=%.1f stack=%.1f expected=%.1f", String(describing: type(of: self)), scroll.bounds.width, content.bounds.width, stack.bounds.width, expected)
+        }
+    }
+    #endif
+
     @objc private func keyboard(_ note: Notification) {
-        guard let scroll = view.subviews.compactMap({ $0 as? UIScrollView }).first, let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
-        let local = view.convert(frame, from: nil); let overlap = max(0, view.bounds.maxY - local.minY - view.safeAreaInsets.bottom); scroll.contentInset.bottom = overlap; if #available(iOS 13, *) { scroll.verticalScrollIndicatorInsets.bottom = overlap } else { scroll.scrollIndicatorInsets = UIEdgeInsets(top:0,left:0,bottom:overlap,right:0) }
-        if let field = stack.arrangedSubviews.compactMap({ $0 as? UITextField }).first(where: { $0.isFirstResponder }) { scroll.scrollRectToVisible(field.convert(field.bounds, to: scroll).insetBy(dx: 0, dy: -16), animated: true) }
+        guard isViewLoaded, view.window != nil,
+              navigationController == nil || navigationController?.topViewController === self,
+              let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+        let local = view.convert(frame, from: nil)
+        let intersection = scroll.frame.intersection(local)
+        let overlap = !intersection.isNull && local.maxY >= scroll.frame.maxY - 1 ? intersection.height : 0
+        scroll.contentInset.bottom = overlap
+        if #available(iOS 13, *) { scroll.verticalScrollIndicatorInsets.bottom = overlap }
+        else { scroll.scrollIndicatorInsets = UIEdgeInsets(top: 0, left: 0, bottom: overlap, right: 0) }
+        if overlap > 0, let field = focusedView(in: stack) {
+            scroll.scrollRectToVisible(field.convert(field.bounds, to: scroll).insetBy(dx: 0, dy: -16), animated: true)
+        }
+    }
+    private func focusedView(in root: UIView) -> UIView? {
+        if root.isFirstResponder { return root }
+        for child in root.subviews { if let found = focusedView(in: child) { return found } }
+        return nil
     }
     @objc private func goBack() { navigationController?.popViewController(animated: true) }
     func switchTab(_ index: Int) { var node: UIViewController? = self; while let current = node { if let tabs = current as? WorkspaceTabs { tabs.selectTab(index); return }; node = current.parent } }

@@ -1,9 +1,9 @@
-# Build 7 acceptance tests (manual — not yet executed on Apple hardware)
+# Build 8 acceptance tests (manual — not yet executed on Apple hardware)
 Use synthetic data. Test iPhone compact width and iPad, both themes and languages, iOS 12 hardware if a compatible build is possible, plus a supported modern iOS simulator/device. Real microphone testing requires a device.
 
 | Area | Test | Expected |
 |---|---|---|
-| Build | Open shared Praxis scheme; inspect target and deployment settings | Praxis.app, bundle ID preserved, build 7, ARM64 device setting |
+| Build | Open shared Praxis scheme; inspect target and deployment settings | Praxis.app, bundle ID preserved, build 8, ARM64 device setting |
 | Registration | Create a test account, attempt duplicate and invalid email/password | Valid account opens Home; invalid input rejected |
 | Session | Quit/relaunch, sign out, sign in with wrong then correct password | Session restored; wrong password rejected |
 | Account isolation | Use two test accounts; create a note, goal, recording and session in A | B cannot see A's data through the app |
@@ -40,3 +40,13 @@ Static verification does not establish successful compilation or runtime behavio
 | Account deletion | Delete account A | A mailbox and directory entry gone; B's copy retained |
 
 Foundation-only mailbox automated tests are separate from these unexecuted manual UI tests.
+
+## Build 8 layout regression (manual, pending device execution)
+
+- Open Home, Practice, Progress, Messages and Profile at 320, 375, 390 and 430 pt portrait widths; check that content uses the safe width minus 40 pt, with no character-by-character wrapping or horizontal scrolling.
+- Open registration, library, assistant list, settings, edit profile and voice studio; check the same width behavior.
+- Rotate a phone and resize iPad split view. On wide layouts the content should be centered and no wider than 640 pt. Header and content should align.
+- Use Russian and English, both themes and large Dynamic Type; text should remain visible and rows should grow vertically as needed.
+- Type in a profile field or journal editor; the focused input should scroll above the keyboard. Close the keyboard and verify the bottom inset resets.
+- Install over Build 7 with the same signing team and bundle ID; verify account and message history remain.
+- Optional debug launch arguments: `-PraxisLayoutDiagnostics YES`; inspect console for layout mismatch messages. Check for UIKit unsatisfiable constraints separately.

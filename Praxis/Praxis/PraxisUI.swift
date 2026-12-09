@@ -70,7 +70,7 @@ final class PraxisHeader: UIView {
         row.addArrangedSubview(UIView())
         row.addArrangedSubview(Studio.text("K&D Praxis", 12, .regular, color: PraxisDesign.muted))
         row.translatesAutoresizingMaskIntoConstraints = false; addSubview(row)
-        NSLayoutConstraint.activate([row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14), row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14), row.topAnchor.constraint(equalTo: topAnchor, constant: 4), row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4)])
+        NSLayoutConstraint.activate([row.leadingAnchor.constraint(equalTo: leadingAnchor), row.trailingAnchor.constraint(equalTo: trailingAnchor), row.topAnchor.constraint(equalTo: topAnchor, constant: 4), row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4)])
     }
     required init?(coder: NSCoder) { fatalError("Programmatic UI") }
 }
