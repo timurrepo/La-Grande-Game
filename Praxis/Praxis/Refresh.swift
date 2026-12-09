@@ -56,8 +56,8 @@ final class ProfileController: RefreshPage {
         let initials = p.name.split(separator: " ").prefix(2).map { String($0.prefix(1)) }.joined().uppercased()
         let avatar = Studio.text(initials.isEmpty ? "P" : initials, 27, .semibold, color: .white); avatar.textAlignment = .center; avatar.backgroundColor = Studio.navy; avatar.layer.cornerRadius = 34; avatar.clipsToBounds = true; avatar.heightAnchor.constraint(equalToConstant: 68).isActive = true; avatar.widthAnchor.constraint(equalToConstant: 68).isActive = true
         let identity = Studio.group([Studio.text(p.name, 22, .semibold), Studio.text(p.role.isEmpty ? Studio.t("Add your professional role", "Добавь должность") : p.role, 15, color: Theme.secondary), Studio.text(Accounts.shared.current?.email ?? "", 13, color: Theme.secondary)], spacing: 5)
-        let row = Studio.group([avatar, identity], axis: .horizontal, spacing: 14); row.alignment = .center
-        stack.addArrangedSubview(Studio.card([row, Studio.text(p.company, 14, color: Theme.secondary), Studio.text(Studio.t("Local account", "Локальный аккаунт"), 11, .medium, color: Studio.teal)]))
+        let identityRow = Studio.group([avatar, identity], axis: .horizontal, spacing: 14); identityRow.alignment = .center
+        stack.addArrangedSubview(Studio.card([identityRow, Studio.text(p.company, 14, color: Theme.secondary), Studio.text(Studio.t("Local account", "Локальный аккаунт"), 11, .medium, color: Studio.teal)]))
         row(Studio.t("Edit profile", "Редактировать профиль")) { [weak self] in self?.open(ProfileEditController()) }
         section(Studio.t("YOUR WORKSPACE", "РАБОЧЕЕ ПРОСТРАНСТВО"))
         row(Studio.t("Learning goals", "Цели обучения")) { [weak self] in self?.open(GoalsController()) }
