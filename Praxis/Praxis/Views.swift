@@ -1,0 +1,172 @@
+import UIKit
+
+enum Theme {
+    static let ink = PraxisDesign.midnight
+    static var background: UIColor { PraxisDesign.canvas }
+    static var text: UIColor { PraxisDesign.text }
+    static var secondary: UIColor { PraxisDesign.muted }
+    static var accent: UIColor { PraxisDesign.accent }
+}
+class PageController: UIViewController {
+    let stack = UIStackView()
+    override func viewDidLoad() {
+        super.viewDidLoad(); view.backgroundColor = Theme.background
+        let scroll = UIScrollView(); scroll.translatesAutoresizingMaskIntoConstraints = false; scroll.keyboardDismissMode = .interactive
+        let header = PraxisHeader(back: (navigationController?.viewControllers.first !== self) && navigationController != nil, target: self, action: #selector(goBack)); header.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(header)
+        let headerWidth = header.widthAnchor.constraint(equalTo: view.safeAreaLayoutGuide.widthAnchor, constant: -32); headerWidth.priority = .defaultHigh
+        NSLayoutConstraint.activate([header.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),header.centerXAnchor.constraint(equalTo: view.centerXAnchor),header.widthAnchor.constraint(lessThanOrEqualToConstant: 560),header.widthAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.widthAnchor, constant: -32),headerWidth])
+        view.addSubview(scroll); stack.axis = .vertical; stack.spacing = 16; stack.translatesAutoresizingMaskIntoConstraints = false; scroll.addSubview(stack)
+        NSLayoutConstraint.activate([scroll.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 8), scroll.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor), scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor), scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor), stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 14), stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -32), stack.centerXAnchor.constraint(equalTo: scroll.frameLayoutGuide.centerXAnchor), stack.widthAnchor.constraint(lessThanOrEqualToConstant: 560), stack.widthAnchor.constraint(lessThanOrEqualTo: scroll.frameLayoutGuide.widthAnchor, constant: -32)])
+        let width = stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -32); width.priority = .defaultHigh; width.isActive = true
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboard(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+    }
+    @objc private func keyboard(_ note: Notification) {
+        guard let scroll = view.subviews.compactMap({ $0 as? UIScrollView }).first, let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+        let local = view.convert(frame, from: nil); let overlap = max(0, view.bounds.maxY - local.minY - view.safeAreaInsets.bottom); scroll.contentInset.bottom = overlap; if #available(iOS 13, *) { scroll.verticalScrollIndicatorInsets.bottom = overlap } else { scroll.scrollIndicatorInsets = UIEdgeInsets(top:0,left:0,bottom:overlap,right:0) }
+        if let field = stack.arrangedSubviews.compactMap({ $0 as? UITextField }).first(where: { $0.isFirstResponder }) { scroll.scrollRectToVisible(field.convert(field.bounds, to: scroll).insetBy(dx: 0, dy: -16), animated: true) }
+    }
+    @objc private func goBack() { navigationController?.popViewController(animated: true) }
+    func switchTab(_ index: Int) { var node: UIViewController? = self; while let current = node { if let tabs = current as? WorkspaceTabs { tabs.selectTab(index); return }; node = current.parent } }
+    deinit { NotificationCenter.default.removeObserver(self) }
+    func label(_ text: String, style: UIFont.TextStyle = .body, secondary: Bool = false) {
+        let l = UILabel(); l.text = text; l.font = UIFont.preferredFont(forTextStyle: style); l.adjustsFontForContentSizeCategory = true; l.numberOfLines = 0; l.textColor = secondary ? Theme.secondary : Theme.text; stack.addArrangedSubview(l)
+    }
+    func button(_ title: String, action: Selector, primary: Bool = false) {
+        let b = PraxisButton(title, primary: primary); b.addTarget(self, action: action, for: .touchUpInside); stack.addArrangedSubview(b)
+    }
+    func field(_ title: String, secure: Bool = false, email: Bool = false) -> UITextField {
+        label(title, style: .subheadline); let f = PraxisField(frame: .zero); f.borderStyle = .none; f.placeholder = title; f.attributedPlaceholder = NSAttributedString(string: title, attributes: [.foregroundColor: Theme.secondary]); f.font = UIFont.preferredFont(forTextStyle: .body); f.adjustsFontForContentSizeCategory = true; f.isSecureTextEntry = secure; f.autocorrectionType = .no; f.autocapitalizationType = email || secure ? .none : .words; f.keyboardType = email ? .emailAddress : .default; f.heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true; stack.addArrangedSubview(f); return f
+    }
+    func alert(_ title: String, _ message: String) { let a = UIAlertController(title: title, message: message, preferredStyle: .alert); a.addAction(UIAlertAction(title: "OK", style: .default)); present(a, animated: true) }
+    func resetRoot() { (UIApplication.shared.delegate as? AppDelegate)?.showRoot() }
+}
+final class WelcomeController: PageController {
+    override func viewDidLoad() {
+        super.viewDidLoad(); let mark = UIImageView(image: UIImage(named:"PraxisMark")); mark.contentMode = .scaleAspectFit; mark.heightAnchor.constraint(equalToConstant:100).isActive = true; stack.addArrangedSubview(mark); label("K&D PRAXIS", style: .caption1, secondary: true); label("Praxis Lab", style: .largeTitle); label(Studio.t("Practice for the conversations that matter.", "Практика для важных разговоров."), style: .title2); label(Studio.t("Build professional skills through realistic workplace scenarios.", "Развивай профессиональные навыки в реалистичных рабочих ситуациях."), secondary: true); stack.setCustomSpacing(40, after: stack.arrangedSubviews.last!); button(Studio.t("Create account", "Создать аккаунт"), action: #selector(register), primary: true); button(Studio.t("Sign in", "Войти"), action: #selector(login)); button(Studio.t("Русский", "English"), action: #selector(toggleLanguage)); label("K&D Praxis · 0.1.1 Alpha", style: .footnote, secondary: true)
+    }
+    @objc private func toggleLanguage() { UserDefaults.standard.set(Studio.ru ? "en" : "ru", forKey: "praxis.language"); resetRoot() }
+    @objc private func register() { navigationController?.pushViewController(AuthController(register: true), animated: true) }
+    @objc private func login() { navigationController?.pushViewController(AuthController(register: false), animated: true) }
+}
+final class AuthController: PageController {
+    let registering: Bool; var nameField: UITextField?; var emailField: UITextField!; var passwordField: UITextField!
+    init(register: Bool) { registering = register; super.init(nibName: nil, bundle: nil) }
+    required init?(coder: NSCoder) { fatalError("Programmatic UI") }
+    override func viewDidLoad() {
+        super.viewDidLoad(); label(registering ? Studio.t("Create your account", "Создать аккаунт") : Studio.t("Welcome back", "С возвращением"), style: .largeTitle); label(Studio.t("This test account is stored on this device only. Use fictional details.", "Тестовый аккаунт хранится на этом устройстве. Используй вымышленные данные."), secondary: true)
+        if registering { nameField = field(Studio.t("Full name", "Имя и фамилия")); nameField?.textContentType = .name }
+        emailField = field(Studio.t("Email", "Электронная почта"), email: true); emailField.textContentType = .emailAddress
+        passwordField = field(Studio.t("Password", "Пароль"), secure: true); passwordField.textContentType = registering ? .newPassword : .password
+        if registering { label(Studio.t("At least 8 characters.", "Не менее 8 символов."), style: .footnote, secondary: true) }
+        button(registering ? Studio.t("Create account", "Создать аккаунт") : Studio.t("Sign in", "Войти"), action: #selector(submit), primary: true); button(Studio.t("Continue with Google", "Войти через Google"), action: #selector(google)); label(Studio.t("Google sign-in is not connected in this build.", "Вход через Google пока не подключён."), style: .footnote, secondary: true)
+    }
+    @objc private func google() { alert("Google Sign-In", Studio.t("Not connected in this prototype. A Google OAuth client is required.", "В прототипе не подключён. Нужна настройка Google OAuth.")) }
+    @objc private func submit() {
+        view.endEditing(true); let email = (emailField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines); let password = passwordField.text ?? ""; let name = (nameField?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard email.range(of: "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", options: .regularExpression) != nil, password.count >= 8, !registering || !name.isEmpty else { alert(Studio.t("Check your details", "Проверь данные"), Studio.t("Enter a valid email, a password of at least 8 characters and, for registration, your name.", "Введи корректный email, пароль не менее 8 символов и имя при регистрации.")); return }
+        do { if registering { try Accounts.shared.register(name: name, email: email, password: password) } else { try Accounts.shared.login(email: email, password: password) }; resetRoot() } catch { alert(Studio.t("Unable to continue", "Не удалось продолжить"), error.localizedDescription) }
+    }
+}
+
+// Workspace palette and localized strings. All content uses native UIKit.
+enum Studio {
+    static var ru: Bool { UserDefaults.standard.string(forKey: "praxis.language") == "ru" }
+    static func t(_ en: String, _ ru: String) -> String { self.ru ? ru : en }
+    static let navy = UIColor(red: 0.09, green: 0.17, blue: 0.25, alpha: 1)
+    static let gold = UIColor(red: 0.83, green: 0.74, blue: 0.55, alpha: 1)
+    static var teal: UIColor { PraxisDesign.accent }
+    static var panel: UIColor { PraxisDesign.surface }
+    static func text(_ value: String, _ size: CGFloat = 16, _ weight: UIFont.Weight = .regular, color: UIColor = Theme.text) -> UILabel {
+        let l = UILabel(); l.text = value; l.font = UIFontMetrics.default.scaledFont(for: .systemFont(ofSize: size, weight: weight)); l.adjustsFontForContentSizeCategory = true; l.textColor = color; l.numberOfLines = 0; return l
+    }
+    static func group(_ views: [UIView], axis: NSLayoutConstraint.Axis = .vertical, spacing: CGFloat = 10) -> UIStackView {
+        let s = UIStackView(arrangedSubviews: views); s.axis = axis; s.spacing = spacing; return s
+    }
+    static func card(_ views: [UIView], dark: Bool = false) -> UIStackView {
+        let s = group(views); s.isLayoutMarginsRelativeArrangement = true; s.layoutMargins = UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
+        // UIStackView has no background drawing on older iOS.
+        let bg = PraxisSurface(branded: dark); bg.translatesAutoresizingMaskIntoConstraints = false; s.insertSubview(bg, at: 0)
+        NSLayoutConstraint.activate([bg.leadingAnchor.constraint(equalTo: s.leadingAnchor),bg.trailingAnchor.constraint(equalTo: s.trailingAnchor),bg.topAnchor.constraint(equalTo: s.topAnchor),bg.bottomAnchor.constraint(equalTo: s.bottomAnchor)])
+        return s
+    }
+    static func action(_ title: String, target: Any, selector: Selector, primary: Bool = false) -> UIButton {
+        let b = PraxisButton(title, primary: primary); b.addTarget(target, action: selector, for: .touchUpInside); return b
+    }
+    static func icon(_ kind: Int) -> UIImage? {
+        let r = UIGraphicsImageRenderer(size: CGSize(width: 26, height: 26))
+        return r.image { _ in
+            UIColor.black.setStroke(); let p = UIBezierPath(); p.lineWidth = 1.8; p.lineCapStyle = .round; p.lineJoinStyle = .round
+            switch kind {
+            case 0: p.move(to: CGPoint(x:3,y:12)); p.addLine(to: CGPoint(x:13,y:3)); p.addLine(to: CGPoint(x:23,y:12)); p.addLine(to: CGPoint(x:21,y:12)); p.addLine(to: CGPoint(x:21,y:23)); p.addLine(to: CGPoint(x:5,y:23)); p.addLine(to: CGPoint(x:5,y:12)); p.close()
+            case 1: p.append(UIBezierPath(roundedRect: CGRect(x:3,y:4,width:20,height:15), cornerRadius:4)); p.move(to: CGPoint(x:8,y:19)); p.addLine(to: CGPoint(x:5,y:24)); p.addLine(to: CGPoint(x:14,y:19))
+            case 2: for i in 0..<3 { let x = CGFloat(5+i*8); p.move(to: CGPoint(x:x,y:23)); p.addLine(to: CGPoint(x:x,y:CGFloat(17-i*6))) }
+            default: p.append(UIBezierPath(ovalIn: CGRect(x:8,y:3,width:10,height:10))); p.move(to: CGPoint(x:3,y:24)); p.addQuadCurve(to: CGPoint(x:23,y:24), controlPoint: CGPoint(x:13,y:5))
+            }; p.stroke()
+        }.withRenderingMode(.alwaysTemplate)
+    }
+}
+struct PracticeRecord: Codable { let scenario: Int; let date: Date; let turns: Int }
+enum PracticeHistory {
+    static var key: String { "praxis.history." + (Accounts.shared.current?.email ?? "none") }
+    static var records: [PracticeRecord] { guard let d = UserDefaults.standard.data(forKey: key) else { return [] }; return (try? JSONDecoder().decode([PracticeRecord].self, from: d)) ?? [] }
+    static func add(_ r: PracticeRecord) { if let d = try? JSONEncoder().encode(records + [r]) { UserDefaults.standard.set(d, forKey: key) } }
+}
+class StudioPage: PageController {
+    override func viewDidLoad() { super.viewDidLoad(); navigationItem.title = "Praxis Lab"; stack.spacing = 18 }
+    func heading(_ text: String) { stack.addArrangedSubview(Studio.text(text, 30, .bold)) }
+    func detail(_ text: String) { stack.addArrangedSubview(Studio.text(text, 16, color: Theme.secondary)) }
+    func clear() { for v in stack.arrangedSubviews { stack.removeArrangedSubview(v); v.removeFromSuperview() } }
+}
+final class WorkspaceController: StudioPage {
+    override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); clear(); render() }
+    func render() {
+        let name = Accounts.shared.current?.name ?? ""
+        heading(Studio.t("Welcome back, \(name)!","С возвращением, \(name)!")); detail(Studio.t("Your next level starts with practice.","Твой следующий уровень начинается с практики."))
+        let metrics = [("—",Studio.t("Skills","Навыки")),("\(PracticeHistory.records.count)",Studio.t("Sessions","Сессии")),("—",Studio.t("Growth","Рост"))]
+        let row = Studio.group(metrics.map { Studio.card([Studio.text($0.0, 25, .bold, color: Studio.teal),Studio.text($0.1, 12, color: Theme.secondary)]) }, axis: .horizontal, spacing: 8); row.distribution = .fillEqually; stack.addArrangedSubview(row)
+        let start = Studio.action(Studio.t("Start practice  →","Начать практику  →"),target:self,selector:#selector(practice)); start.backgroundColor = .white; start.setTitleColor(Studio.navy, for: .normal)
+        stack.addArrangedSubview(Studio.card([Studio.text(Studio.t("RECOMMENDED FOR YOU","РЕКОМЕНДУЕМ"),12,.medium,color:Studio.gold),Studio.text(Studio.t("Master difficult conversations","Освой сложные разговоры"),26,.bold,color:.white),Studio.text(Studio.t("Practise constructive communication with a colleague who disagrees.","Потренируйся конструктивно общаться с коллегой, который не согласен."),16,color:UIColor(white:0.87,alpha:1)),start],dark:true))
+        button(Studio.t("Offline learning library","Библиотека обучения"),action:#selector(library)); label(Studio.t("Competency labs","Тренажёры компетенций"),style:.title2)
+        let modules = ["Feedback Lab","Conflict Lab","Leadership Lab","Executive Lab"]
+        for offset in [0,2] { let cards = (offset..<offset+2).map { i -> UIView in let image = UIImageView(image:Studio.icon(i+1)); image.tintColor = i == 0 ? Studio.teal : Theme.secondary; image.contentMode = .scaleAspectFit; image.heightAnchor.constraint(equalToConstant:26).isActive = true; let b = Studio.action(i == 0 ? Studio.t("Open demo","Демо") : Studio.t("Coming soon","В разработке"),target:self,selector:i == 0 ? #selector(practice) : #selector(unavailable)); return Studio.card([image,Studio.text(modules[i],16,.semibold),b]) }; let line = Studio.group(cards,axis:.horizontal,spacing:8); line.distribution = .fillEqually; stack.addArrangedSubview(line) }
+    }
+    @objc func library() { navigationController?.pushViewController(LibraryController(),animated:true) }
+    @objc func practice() { switchTab(1) }
+    @objc func unavailable() { alert(Studio.t("Coming soon","В разработке"),Studio.t("This lab is not included in the current build.","Этот модуль пока недоступен.")) }
+}
+final class PracticeController: StudioPage {
+    static var names: [String] { [Studio.t("Employee underperformance","Низкая результативность сотрудника"),Studio.t("Resistance to feedback","Сопротивление обратной связи"),Studio.t("Repeated lateness","Систематические опоздания")] }
+    private var selected = 0; private let level = UISegmentedControl(items: [Studio.t("Basic","Базовый"),Studio.t("Medium","Средний"),Studio.t("Advanced","Сложный")]); private var choices: [UIButton] = []
+    override func viewDidLoad() { super.viewDidLoad(); heading("Feedback Lab"); detail(Studio.t("Configure your practice session","Настрой тренировочную сессию")); label(Studio.t("Choose a scenario","Выбери сценарий"),style:.headline)
+        for (i,name) in Self.names.enumerated() { let b = Studio.action(name,target:self,selector:#selector(chooseScenario(_:))); b.tag = i; choices.append(b); stack.addArrangedSubview(b) }; updateChoices(); label(Studio.t("Difficulty","Уровень сложности"),style:.headline); level.selectedSegmentIndex = 1; stack.addArrangedSubview(level); stack.addArrangedSubview(Studio.card([Studio.text("Alex Morgan",20,.semibold),Studio.text(Studio.t("Scripted role-play partner · 5–10 min","Демо-собеседник · 5–10 мин"),14,color:Theme.secondary)])); button(Studio.t("Begin simulation","Начать симуляцию"),action:#selector(begin),primary:true); detail(Studio.t("Free demo. Paid feedback and AI are not connected.","Бесплатное демо. Платная обратная связь и ИИ не подключены.")) }
+    private func updateChoices() { for b in choices { b.setTitle((b.tag == selected ? "●  " : "○  ")+Self.names[b.tag],for:.normal); b.accessibilityTraits = b.tag == selected ? [.button,.selected] : .button } }
+    @objc func chooseScenario(_ b:UIButton) { selected = b.tag; updateChoices() }
+    @objc func begin() { navigationController?.pushViewController(ConversationController(scenario:selected,level:level.selectedSegmentIndex),animated:true) }
+}
+final class ConversationController: StudioPage {
+    let scenario:Int; let level:Int; private var turns = 0; private let transcript = UIStackView(); private let input = UITextView(); private var finished = false
+    init(scenario:Int,level:Int) { self.scenario=scenario; self.level=level; super.init(nibName:nil,bundle:nil) }; required init?(coder:NSCoder) { fatalError("Programmatic UI") }
+    override func viewDidLoad() { super.viewDidLoad(); heading("Alex Morgan"); detail(PracticeController.names[scenario]+" · "+[Studio.t("Basic","Базовый"),Studio.t("Medium","Средний"),Studio.t("Advanced","Сложный")][max(0,min(level,2))]); detail(Studio.t("Scripted demo — no AI","Демо по сценарию — без ИИ")); transcript.axis = .vertical; transcript.spacing=10; stack.addArrangedSubview(transcript); let openers = [Studio.t("I thought my work was going well.","Я думал, что хорошо справляюсь."),Studio.t("I don't think that feedback is fair.","Я не считаю эту обратную связь справедливой."),Studio.t("The traffic has been terrible lately.","В последнее время ужасные пробки.")]; bubble(openers[scenario],mine:false); input.font = .systemFont(ofSize:17); input.backgroundColor = Studio.panel; input.layer.cornerRadius=10; input.heightAnchor.constraint(equalToConstant:100).isActive=true; input.accessibilityLabel=Studio.t("Your reply","Твой ответ"); stack.addArrangedSubview(input); button(Studio.t("Send","Отправить"),action:#selector(send),primary:true); button(Studio.t("Finish session","Завершить"),action:#selector(finish)) }
+    private func bubble(_ text:String,mine:Bool) { transcript.addArrangedSubview(Studio.card([Studio.text(mine ? Studio.t("You","Ты") : "Alex",12,.semibold,color:mine ? Studio.gold : Studio.teal),Studio.text(text,16,color:mine ? .white : Theme.text)],dark:mine)) }
+    @objc func send() { guard !finished else{return}; let value=input.text.trimmingCharacters(in:.whitespacesAndNewlines); guard !value.isEmpty else{return}; guard turns < 5 else { alert("Demo",Studio.t("Five demo replies reached.","Достигнут лимит пяти реплик демо."));return }; bubble(value,mine:true); input.text=""; turns+=1; let replies=[Studio.t("Can you give me a specific example?","Можешь привести конкретный пример?"),Studio.t("What would you like me to change?","Что ты предлагаешь изменить?"),Studio.t("How will we measure that?","Как мы измерим результат?"),Studio.t("That sounds more reasonable.","Это звучит разумнее."),Studio.t("Let's agree on the next step.","Давай договоримся о следующем шаге.")]; bubble(replies[turns-1],mine:false); view.endEditing(true) }
+    @objc func finish() { guard !finished else{return}; guard turns>0 else{alert("Demo",Studio.t("Send a reply first.","Сначала отправь ответ."));return}; finished=true; PracticeHistory.add(PracticeRecord(scenario:scenario,date:Date(),turns:turns)); navigationController?.pushViewController(SummaryController(turns:turns),animated:true) }
+}
+final class SummaryController: StudioPage {
+    let turns:Int; init(turns:Int){self.turns=turns;super.init(nibName:nil,bundle:nil)};required init?(coder:NSCoder){fatalError("Programmatic UI")}
+    override func viewDidLoad(){super.viewDidLoad();heading(Studio.t("Session complete","Сессия завершена"));stack.addArrangedSubview(Studio.card([Studio.text("\(turns)",36,.bold,color:Studio.teal),Studio.text(Studio.t("Replies sent","Отправлено реплик"))]));detail(Studio.t("Your session has been recorded. AI scoring is not available in this offline build.","Сессия сохранена. AI-оценка недоступна в офлайн-сборке."));label(Studio.t("Reflection","Рефлексия"),style:.title2);detail(Studio.t("Did you describe specific facts, listen to the employee and agree on a next step?","Назвал ли ты конкретные факты, выслушал сотрудника и согласовал следующий шаг?"));button(Studio.t("Done","Готово"),action:#selector(done),primary:true)}
+    @objc func done(){switchTab(2); navigationController?.popToRootViewController(animated:false)}
+}
+final class HistoryChart: UIView {
+    var values:[Int]=[]
+    override func draw(_ rect:CGRect){guard let ctx=UIGraphicsGetCurrentContext() else{return};let area=rect.insetBy(dx:28,dy:24);ctx.setStrokeColor(Theme.secondary.withAlphaComponent(0.3).cgColor);ctx.setLineWidth(1);for i in 0...5{let y=area.maxY-area.height*CGFloat(i)/5;ctx.move(to:CGPoint(x:area.minX,y:y));ctx.addLine(to:CGPoint(x:area.maxX,y:y));ctx.strokePath()};guard !values.isEmpty else{return};let pts=values.enumerated().map{i,v in CGPoint(x:area.minX+area.width*CGFloat(i)/CGFloat(max(1,values.count-1)),y:area.maxY-area.height*CGFloat(v)/5)};ctx.setStrokeColor(Studio.teal.cgColor);ctx.setFillColor(Studio.teal.cgColor);ctx.setLineWidth(2.5);ctx.addLines(between:pts);ctx.strokePath();for p in pts{ctx.fillEllipse(in:CGRect(x:p.x-4,y:p.y-4,width:8,height:8))}}
+}
+final class ProgressController: StudioPage {
+    override func viewWillAppear(_ animated:Bool){super.viewWillAppear(animated);clear();heading(Studio.t("My development","Моё развитие"));let records=PracticeHistory.records;detail(Studio.t("Local practice history","Локальная история практики"));stack.addArrangedSubview(Studio.card([Studio.text("\(records.count)",36,.bold,color:Studio.teal),Studio.text(Studio.t("Completed sessions","Завершённые сессии"))]));if records.isEmpty{detail(Studio.t("Complete your first practice to see your activity here.","Заверши первую тренировку, чтобы увидеть историю."))}else{label(Studio.t("Replies per session","Реплики за сессию"),style:.headline);let chart=HistoryChart();chart.backgroundColor=Studio.panel;chart.values=records.suffix(12).map{$0.turns};chart.heightAnchor.constraint(equalToConstant:190).isActive=true;stack.addArrangedSubview(chart);let f=DateFormatter();f.dateStyle = .medium;for record in records.reversed(){stack.addArrangedSubview(Studio.card([Studio.text(PracticeController.names.indices.contains(record.scenario) ? PracticeController.names[record.scenario] : "Feedback Lab",16,.semibold),Studio.text(f.string(from:record.date)+" · \(record.turns) "+Studio.t("replies","реплик"),14,color:Theme.secondary)]))}};detail(Studio.t("Competency scores will appear after AI assessment is connected.","Оценки компетенций появятся после подключения ИИ."))}
+}
+final class ProfileController: StudioPage {
+    override func viewDidLoad(){super.viewDidLoad();heading(Studio.t("My profile","Мой профиль"));stack.addArrangedSubview(Studio.card([Studio.text(Accounts.shared.current?.name ?? "",24,.semibold),Studio.text(Accounts.shared.current?.email ?? "",15,color:Theme.secondary),Studio.text(Studio.t("Local account","Локальный аккаунт"),13,color:Studio.teal)]));label(Studio.t("Language","Язык"),style:.headline);let lang=UISegmentedControl(items:["English","Русский"]);lang.selectedSegmentIndex=Studio.ru ? 1:0;lang.addTarget(self,action:#selector(language(_:)),for:.valueChanged);stack.addArrangedSubview(lang);label(Studio.t("Appearance","Оформление"),style:.headline);let theme=UISegmentedControl(items:[Studio.t("System","Система"),Studio.t("Light","Светлая"),Studio.t("Dark","Тёмная")]);theme.selectedSegmentIndex=UserDefaults.standard.integer(forKey:"praxis.theme");theme.addTarget(self,action:#selector(appearance(_:)),for:.valueChanged);stack.addArrangedSubview(theme);stack.addArrangedSubview(Studio.card([Studio.text("Praxis Lab",18,.semibold),Studio.text("0.1.1 Alpha (4) · K&D Praxis",14,color:Theme.secondary)]));button(Studio.t("Sign out","Выйти"),action:#selector(logout))}
+    @objc func language(_ sender:UISegmentedControl){UserDefaults.standard.set(sender.selectedSegmentIndex==1 ? "ru":"en",forKey:"praxis.language");resetRoot()}
+    @objc func appearance(_ sender:UISegmentedControl){UserDefaults.standard.set(sender.selectedSegmentIndex,forKey:"praxis.theme");resetRoot()}
+    @objc func logout(){Accounts.shared.logout();resetRoot()}
+}

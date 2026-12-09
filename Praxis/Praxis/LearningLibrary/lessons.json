@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "titleEN": "Specific feedback",
+    "titleRU": "Конкретная обратная связь",
+    "textEN": "A team member has submitted two reports after the agreed deadline. Avoid opening with a judgement such as, you are unreliable. Instead say, the reports due on Monday and Thursday arrived the following morning. The finance team had to delay its review. Can you tell me what happened? Listen before proposing a solution. If the person explains a competing deadline, agree on a realistic priority and ask them to flag the next conflict early. Try this exercise: describe a recent situation using one observable fact, one impact and one open question. Read your sentence aloud. Remove labels about personality or motivation.",
+    "textRU": "Сотрудник дважды сдал отчёт позже согласованного срока. Не начинайте с оценки личности: вы ненадёжный человек. Скажите: отчёты, которые мы ожидали в понедельник и четверг, поступили на следующее утро. Финансовой команде пришлось отложить проверку. Расскажите, что произошло? Выслушайте ответ, прежде чем предлагать решение. Если сотрудник объясняет ситуацию другой срочной задачей, согласуйте приоритет и попросите заранее сообщать о подобных затруднениях. Упражнение: опишите одну реальную ситуацию через наблюдаемый факт, последствия и открытый вопрос. Прочитайте свою фразу вслух. Уберите оценки характера и намерений."
+  },
+  {
+    "id": 2,
+    "titleEN": "Listening under pressure",
+    "titleRU": "Активное слушание",
+    "textEN": "When a colleague disagrees with your feedback, your first task is to understand the disagreement. Alex says, I was never told that accuracy mattered more than speed. A defensive response would be, everyone knows that. A more useful response is, it sounds as though the priority was unclear. What instructions did you receive? Summarize the answer in your own words and check whether you understood correctly. Listening does not mean agreeing with every claim. You can recognize the concern and still explain the standard. Practice by writing a paraphrase, an open question, and a sentence that restates the expected outcome without blame.",
+    "textRU": "Когда коллега не согласен с обратной связью, сначала выясните причину несогласия. Алекс говорит: мне не объясняли, что точность важнее скорости. Защитная реакция звучит так: это всем известно. Более полезный ответ: похоже, приоритет был неясен. Какие инструкции вы получили? Перескажите ответ своими словами и проверьте, правильно ли вы поняли коллегу. Слушание не означает согласия со всеми утверждениями. Можно признать обеспокоенность и при этом объяснить стандарт. Упражнение: сформулируйте перефразирование, открытый вопрос и фразу об ожидаемом результате без обвинений."
+  },
+  {
+    "id": 3,
+    "titleEN": "Agreeing on next steps",
+    "titleRU": "Согласование дальнейших действий",
+    "textEN": "A feedback conversation is incomplete if both people leave with different expectations. Avoid ending with, please improve your performance. Try, for the next two weeks, let us check the draft by Wednesday at noon before the Friday delivery. What might prevent that? Ask the colleague to suggest a realistic checkpoint. Agree on who is responsible and when you will review progress. Then write a short summary of the agreement. Do not use the follow-up to surprise someone with new requirements. Practice converting a vague request into an action, a deadline, an owner and a review date. Check that the colleague has the resources to carry it out.",
+    "textRU": "Разговор об обратной связи не завершён, если участники уходят с разными ожиданиями. Не заканчивайте словами: пожалуйста, улучшите результативность. Попробуйте иначе: в течение двух недель давайте проверять черновик к полудню среды перед сдачей в пятницу. Что может помешать этому? Попросите коллегу предложить реалистичную контрольную точку. Согласуйте ответственного и дату проверки прогресса. Затем кратко зафиксируйте договорённость. Не добавляйте неожиданно новые требования на следующей встрече. Упражнение: превратите расплывчатую просьбу в действие, срок, ответственного и дату проверки. Убедитесь, что у сотрудника есть необходимые ресурсы."
+  },
+  {
+    "id": 4,
+    "titleEN": "De-escalating conflict",
+    "titleRU": "Деэскалация конфликта",
+    "textEN": "Two colleagues are arguing about who should handle a customer request. Both are speaking loudly. Start by reducing the pressure rather than deciding who is right. Say, I can hear that this matters to both of you. Let us hear one person at a time. If needed, suggest a short break. Ask each person to describe the immediate problem without guessing the other person’s intentions. Identify a shared objective, such as responding to the customer today. Agree on a temporary division of tasks and arrange a separate discussion of the recurring process problem. Practice one calm opening sentence and one clear boundary. If a situation becomes unsafe, follow workplace safety procedures rather than attempting to resolve it alone.",
+    "textRU": "Два коллеги спорят о том, кто должен обработать запрос клиента. Оба говорят громко. Начните со снижения напряжения, а не с определения виноватого. Скажите: я вижу, что это важно для вас обоих. Давайте выслушаем каждого по очереди. При необходимости предложите короткий перерыв. Попросите каждого описать проблему без предположений о намерениях другого человека. Найдите общую цель, например ответить клиенту сегодня. Согласуйте временное распределение задач и отдельное обсуждение повторяющейся проблемы. Упражнение: придумайте спокойную начальную фразу и ясную границу допустимого поведения. При угрозе безопасности действуйте по процедурам организации."
+  },
+  {
+    "id": 5,
+    "titleEN": "Delegation with clarity",
+    "titleRU": "Ясное делегирование",
+    "textEN": "You need a colleague to prepare a briefing for a manager. Delegation is not simply transferring a task. Explain the desired result: a one-page summary of three options, including costs, risks and a recommendation. State the deadline and the decisions the colleague may make independently. Ask what support is needed. Agree on one checkpoint, rather than requesting updates every hour. After the work is complete, discuss what went well and what could be improved. Practice preparing a delegation brief for a real task. Include the outcome, constraints, authority, resources and review date. Check whether the person could explain the task back to you without needing to guess what success means.",
+    "textRU": "Вам нужно поручить коллеге подготовить брифинг для руководителя. Делегирование не сводится к передаче задачи. Объясните ожидаемый результат: одностраничное резюме трёх вариантов с затратами, рисками и рекомендацией. Назовите срок и решения, которые коллега может принимать самостоятельно. Уточните, какая поддержка необходима. Согласуйте одну контрольную точку вместо ежечасных отчётов. После завершения работы обсудите, что получилось и что можно улучшить. Упражнение: подготовьте описание реальной задачи. Включите результат, ограничения, полномочия, ресурсы и дату проверки. Убедитесь, что сотрудник может пересказать задачу и понимает критерии успеха."
+  },
+  {
+    "id": 6,
+    "titleEN": "Executive communication",
+    "titleRU": "Коммуникация с руководством",
+    "textEN": "Imagine you have one minute to brief a director about a training pilot. Begin with the decision you need, not the entire history. For example, we recommend a four-week pilot with two teams. The purpose is to test whether repeated practice changes observable behavior. We have not yet measured business impact. The main risk is low participation, so managers will schedule protected practice time. Today we need approval to recruit the two teams. Notice how this separates evidence from assumptions and ends with an explicit request. Practice presenting a current project in four sentences: recommendation, evidence, risk and decision. Time yourself, then remove details that do not change the decision.",
+    "textRU": "Представьте, что у вас одна минута для доклада директору о пилотном обучении. Начните с решения, которое необходимо принять, а не с полной истории проекта. Например: мы рекомендуем четырёхнедельный пилот с двумя командами. Цель — проверить, меняет ли повторная практика наблюдаемое поведение. Влияние на бизнес пока не измерялось. Главный риск — низкая вовлечённость, поэтому руководители выделят время для практики. Сегодня необходимо одобрение на привлечение двух команд. Здесь факты отделены от предположений, а в конце сформулирован запрос. Упражнение: представьте текущий проект четырьмя фразами — рекомендация, доказательства, риск и решение. Засеките время и уберите детали, которые не влияют на решение."
+  }
+]
