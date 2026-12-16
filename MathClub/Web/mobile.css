@@ -1,0 +1,19 @@
+html{-webkit-text-size-adjust:100%}body{font-family:-apple-system,sans-serif}
+main,.bar{width:92%;max-width:1120px}
+button,select,input,textarea{-webkit-appearance:none;min-height:44px}
+input[type=checkbox]{-webkit-appearance:checkbox;width:24px;height:24px}
+button{touch-action:manipulation}
+dialog{width:92%;max-width:540px}
+dialog:not([open]){display:none}
+.locked{overflow:hidden}
+.locked dialog[open]{position:fixed;top:5%;left:4%;right:4%;margin:auto;max-height:85%;overflow:auto;-webkit-overflow-scrolling:touch;z-index:8;box-shadow:0 0 0 200vmax rgba(25,23,53,.4)}
+nav{-webkit-overflow-scrolling:touch}
+nav::-webkit-scrollbar{display:none}
+@media(max-width:600px){
+.bar{padding-bottom:6px}.hero{padding:18px}.hero svg{width:34%;top:0;height:110px}.hero h2{font-size:23px}.hero p{max-width:100%;font-size:14px}.card{padding:15px}.item .line{min-width:0}.week i{width:29px;height:29px;line-height:29px}.item button{font-size:14px}.line.wrap>input,.line.wrap>select{width:100%}
+}
+@media(max-width:360px){.icon{display:none}.hero svg{display:none}.hero h2{width:100%}.week i{width:26px;height:26px;line-height:26px}}
+@supports not (aspect-ratio:1/1){
+.line>*+*,.brand>*+*,nav>*+*,.row>*+*{margin-left:8px}
+.wrap>*{margin:4px}.bar{padding-top:12px}nav{margin:10px 0 0}
+}
