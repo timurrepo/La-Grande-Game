@@ -1,0 +1,80 @@
+PrecompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/FileProvider-45EAP3HHMI6NXH1X22KWTFLXJ.scan
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-precompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/FileProvider-45EAP3HHMI6NXH1X22KWTFLXJ.scan
+
+PrecompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/Symbols-1WIKUJLAKBIH4LWP699AFS04V.scan
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-precompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/Symbols-1WIKUJLAKBIH4LWP699AFS04V.scan
+
+PrecompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/IOSurface-A1784RNXI4RK6GX2C35KX7NA3.scan
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-precompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/IOSurface-A1784RNXI4RK6GX2C35KX7NA3.scan
+
+PrecompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/Metal-29F4Y2NFB3BJAG9RDL50RN4EZ.scan
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-precompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/Metal-29F4Y2NFB3BJAG9RDL50RN4EZ.scan
+
+PrecompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/OpenGLES-AHJFW4VJ951XSKO81Q5JHT8SR.scan
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-precompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/OpenGLES-AHJFW4VJ951XSKO81Q5JHT8SR.scan
+
+PrecompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/CoreVideo-9XLL8V2HUFOYXQVONCRPOLAAA.scan
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-precompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/CoreVideo-9XLL8V2HUFOYXQVONCRPOLAAA.scan
+
+PrecompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/QuartzCore-63H4YHB0CUNOIT3H7BPN50NA9.scan
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-precompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/QuartzCore-63H4YHB0CUNOIT3H7BPN50NA9.scan
+
+PrecompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/CoreImage-F4R6P2P94ARBA7X6CGSVH8O51.scan
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-precompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/CoreImage-F4R6P2P94ARBA7X6CGSVH8O51.scan
+
+PrecompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/UIKit-7XY5GMLB9PJ404GGQ9KEFSJE9.scan
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-precompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/UIKit-7XY5GMLB9PJ404GGQ9KEFSJE9.scan
+
+PrecompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/WebKit-5OS8S8EU9E494L8RWPSC1DCUB.scan
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-precompileModule /Users/runner/work/La-Grande-Game/La-Grande-Game/build/ExplicitPrecompiledModules/WebKit-5OS8S8EU9E494L8RWPSC1DCUB.scan
+
+CompileC /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/Objects-normal/arm64/main.o /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub/main.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'MathClub' from project 'MathClub')
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    
+    Using response file: /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/C/com.apple.DeveloperTools/16.4-16F6/Xcode/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/C/org.llvm.clang/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-implicit-atomic-properties -Wno-objc-interface-ivars -Wno-arc-repeated-use-of-weak -Wno-missing-braces -Wparentheses -Wswitch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wunused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wno-undeclared-selector -Wno-deprecated-implementations -Wno-implicit-fallthrough -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Wno-infinite-recursion -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-semicolon-before-method-body @/Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/Objects-normal/arm64/main.d --serialize-diagnostics /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/Objects-normal/arm64/main.dia -c /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub/main.m -o /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/Objects-normal/arm64/main.o
+
+Ld /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app/MathClub normal (in target 'MathClub' from project 'MathClub')
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios12.0 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -Os -L/Users/runner/work/La-Grande-Game/La-Grande-Game/build/EagerLinkingTBDs/Release-iphoneos -L/Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos -F/Users/runner/work/La-Grande-Game/La-Grande-Game/build/EagerLinkingTBDs/Release-iphoneos -F/Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos -filelist /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/Objects-normal/arm64/MathClub.LinkFileList -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/Objects-normal/arm64/MathClub_lto.o -Xlinker -dependency_info -Xlinker /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/Objects-normal/arm64/MathClub_dependency_info.dat -fobjc-arc -fobjc-link-runtime -framework UIKit -framework WebKit -o /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app/MathClub
+
+LinkAssetCatalog /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub/Assets.xcassets (in target 'MathClub' from project 'MathClub')
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-linkAssetCatalog --thinned /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app --plist-output /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app/AppIcon76x76@2x~ipad.png (in target 'MathClub' from project 'MathClub')
+note: Emplaced /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app/AppIcon60x60@2x.png (in target 'MathClub' from project 'MathClub')
+note: Emplaced /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app/Assets.car (in target 'MathClub' from project 'MathClub')
+
+ProcessInfoPlistFile /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app/Info.plist /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub/Info.plist (in target 'MathClub' from project 'MathClub')
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-infoPlistUtility /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/LaunchScreen-SBPartialInfo.plist -additionalcontentfile /Users/runner/work/La-Grande-Game/La-Grande-Game/build/MathClub.build/Release-iphoneos/MathClub.build/assetcatalog_generated_info.plist -requiredArchitecture arm64 -o /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app/Info.plist
+
+GenerateDSYMFile /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app.dSYM /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app/MathClub (in target 'MathClub' from project 'MathClub')
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app/MathClub -o /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app.dSYM
+
+RegisterExecutionPolicyException /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app (in target 'MathClub' from project 'MathClub')
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-RegisterExecutionPolicyException /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app
+
+Validate /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app (in target 'MathClub' from project 'MathClub')
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    builtin-validationUtility /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app (in target 'MathClub' from project 'MathClub')
+    cd /Users/runner/work/La-Grande-Game/La-Grande-Game/MathClub
+    /usr/bin/touch -c /Users/runner/work/La-Grande-Game/La-Grande-Game/build/Release-iphoneos/MathClub.app
+
+** BUILD SUCCEEDED **
+
