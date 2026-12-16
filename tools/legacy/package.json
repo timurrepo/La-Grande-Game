@@ -1,0 +1,12 @@
+{
+  "name": "mathclub-legacy-web",
+  "private": true,
+  "description": "Перевод веб-части MathClub в ES5 + полифилы для старых WebKit (iOS 9–10)",
+  "devDependencies": {
+    "@babel/cli": "7.24.8",
+    "@babel/core": "7.24.9",
+    "@babel/preset-env": "7.24.8",
+    "core-js-bundle": "3.37.1",
+    "dialog-polyfill": "0.5.6"
+  }
+}

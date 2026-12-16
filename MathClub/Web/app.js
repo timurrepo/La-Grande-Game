@@ -1,0 +1,65 @@
+const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),date=(n=0)=>new Date(Date.now()+18e6+n*864e5).toISOString().slice(0,10),fmt=s=>s.split('-').reverse().join('.'),tabs=['Обзор','Банк задач','Генератор','Повторение','Прогресс']
+let db=(window.savedClub?decodeClub(window.savedClub):null)||{bank:initialBank(),log:[],weak:[],test:null},page=0,list=[],filters=['','','',''],selected=[],session,step,wrong,idx,historyFilter=''
+function initialBank(){
+    const out=[]
+    for(let i=0;i<72;i++){
+        for(let j=0;j<117;j++){
+            let item=make(i%6,Math.floor(i/6)%3,Math.floor(i/18)%2,(i+12+j)%117)
+            if(!out.some(other=>other.q===item.q)){out.push(item);break}
+        }
+    }
+    return out
+}
+function save(){send('save',JSON.stringify(db))}
+function btn(s,a,c=''){return '<button class="'+c+'" onclick="'+a+'">'+s+'</button>'}
+function sel(id,arr,all='',v=''){return '<select aria-label="'+(all||id)+'" id="'+id+'">'+(all?'<option value="">'+all+'</option>':'')+arr.map((x,i)=>'<option value="'+i+'" '+(v!==''&&+v===i?'selected':'')+'>'+x+'</option>').join('')+'</select>'}
+function go(i=page){page=i;$('nav').innerHTML=tabs.map((s,j)=>btn(s,'go('+j+')',i===j?'active':'')).join('');[home,bank,gen,repeat,stats][i]();scrollTo(0,0);let active=$('nav .active');if(active)active.parentNode.scrollLeft=active.offsetLeft-30}
+function art(){let blocks='';for(let [x,y,color,side,face] of [[190,153,'#bcb2ff','#7057dd','#9381fc'],[254,184,'#aa97ff','#5137cd','#8064ef'],[318,153,'#c7baff','#6243db','#9272ff'],[254,122,'#8f7aff','#4326bc','#6645ed'],[355,66,'#ffde83','#f2a039','#ffbf49']])blocks+=`<g transform="translate(${x} ${y}) scale(${x===355 ? .45:1})"><path fill="${color}" d="M-63 0 0-31 63 0 0 31Z"/><path fill="${side}" d="M0 31 63 0V61L0 92Z"/><path fill="${face}" d="M0 31 -63 0V61L0 92Z"/></g>`
+return `<svg viewBox="0 0 470 290"><defs><pattern id="g" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M0 11 22 0 44 11 22 22Z" stroke="#cec6fc" fill="none"/></pattern></defs><ellipse cx="250" cy="210" rx="232" ry="80" fill="url(#g)"/><path d="M87 166 Q97 20 285 45 T412 192" fill="none" stroke="#9684ed" stroke-width="2" stroke-dasharray="6 6"/>${blocks}<g fill="#795be7" font-size="34" font-family="Georgia" font-style="italic"><text x="108" y="99" transform="rotate(-14 108 99)">π</text><text x="397" y="151">×</text><text x="211" y="69">√x</text></g><circle cx="105" cy="205" r="17" fill="#ffb746"/><circle cx="112" cy="198" r="6" fill="#ffda79"/></svg>`}
+function home(){
+let today=date(),w=(new Date(today).getUTCDay()+6)%7,days=Array.from({length:7},(_,i)=>date(i-w)),logs=db.log.filter(r=>days.includes(r.d)),cnt=logs.reduce((a,r)=>a+(r.count||0),0)
+main.innerHTML=`<div class="row"><h1>Привет, Тимур!</h1><span class="date muted">${new Date(today).toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})}</span></div><section class="hero">${art()}<article><span class="tag">РФМШ · 6 класс</span><h2>${db.test?'Продолжить тест':'Пробный тест РФМШ'}</h2><p>${db.test?esc(db.test.name)+' · '+db.test.a.length+' из '+db.test.ids.length:'30 задач • 3 уровня сложности • 150 баллов'}</p>${btn(db.test?'Продолжить':'Начать тест','exam()','primary')}</article></section><div class="grid"><div class="card"><h2>Тренировки</h2>${[['∑','Банк задач','Всего задач · '+db.bank.length+' · 6 тем','Открыть','go(1)'],['◇','Генератор','Новые задачи РФМШ и FEMO','Создать','go(2)'],['↻','Работа над ошибками','На повторении · '+db.weak.length,'Повторить','go(3)']].map(([ic,n,s,b,a],i)=>`<div class="item row"><div class="line"><span class="icon" style="background:${['#ece8ff','#def5ee','#fff0d6'][i]};color:${['#6146dc','#13836c','#bf7010'][i]}">${ic}</span><div><b>${n}</b><small>${s}</small></div></div>${btn(b,a)}</div>`).join('')}</div><div class="card"><div class="row"><h2 style="margin:0">Моя неделя</h2>${btn('Прогресс','go(4)','link')}</div><div class="week">${days.map((d,i)=>`<small>${'Пн Вт Ср Чт Пт Сб Вс'.split(' ')[i]}<i class="${i===w?'today ':''}${logs.some(r=>r.d===d)?'done':''}">${+d.slice(-2)}</i></small>`).join('')}</div><div class="item row">Зачтено с первой попытки <b>${cnt}</b></div><div class="item row">Баллы за задачи <b>${logs.reduce((s,r)=>s+(r.ids?r.s:0),0)}</b></div></div></div>`
+}
+function meta(q){return modes[q.m]+' · '+topics[q.t]+' · '+levels[q.l]+' · '+points(q)+' б.'}
+function cards(ids,check=false){return ids.map(i=>{let q=db.bank[i];return `<div class="item"><div class="row"><small>№${i+1} · ${meta(q)}</small>${check?'<input type="checkbox" aria-label="В тест" '+(selected.includes(i)?'checked':'')+' onchange="choose('+i+',this.checked)">':''}</div><p>${esc(q.q)}</p>${btn('Решить','solve('+i+')')}</div>`}).join('')||'<p>Задач не найдено.</p>'}
+function bank(){main.innerHTML=`<div class="row wrap"><h1>Банк задач</h1>${btn('+ Добавить задачу','add()')}</div><div class="card"><div class="line wrap"><input placeholder="Поиск по условию или №" value="${esc(filters[0])}">${sel('level',levels,'Все уровни',filters[1])+sel('topic',topics,'Все навыки',filters[2])+sel('mode',modes,'Все форматы',filters[3])}</div><div class="row wrap"><small id="total"></small><div id="pick"></div></div><section></section></div>`;document.querySelectorAll('main input, main select').forEach((el,i)=>el.oninput=()=>{filters[i]=el.value;filter()});filter()}
+function choose(i,on){selected=selected.filter(x=>x!==i);if(on)selected.push(i);pick()}
+function pick(){$('#pick').innerHTML=btn('Тест из выбранных ('+selected.length+')','custom()','link')}
+function filter(){let [s,l,t,m]=filters;list=db.bank.map((q,i)=>i).reverse().filter(i=>{let q=db.bank[i];return (l===''||l==q.l)&&(t===''||t==q.t)&&(m===''||m==q.m)&&((q.q+meta(q)).toLowerCase().includes(s.toLowerCase())||s==i+1)});$('#total').textContent='Найдено · '+list.length+'   |   Отметь задачи для теста';pick();$('section').innerHTML=cards(list,true)}
+function custom(){if(db.test)return alert('Сначала заверши текущий тест на вкладке «Обзор».');if(!selected.length)return alert('Отметь задачи галочками.');let n=prompt('Название теста','Мой тест');if(n){start(selected,n);selected=[]}}
+function gen(){main.innerHTML=`<h1>Генератор задач</h1><div class="card"><div class="line wrap">${sel('mode',modes)+sel('level',levels)+sel('topic',topics)+btn('Создать задачу','generate()','primary')}</div><p class="muted">Авторские варианты по математическим моделям. Каждая новая задача сохраняется в банке.</p><section></section></div>`}
+function fresh(t,l,m){let start=Math.floor(Math.random()*117);for(let j=0;j<117;j++){let q=make(t,l,m,(start+j)%117);if(!db.bank.some(z=>z.q===q.q)){db.bank.push(q);return db.bank.length-1}}return -1}
+function generate(){let i=fresh(+$('#topic').value,+$('#level').value,+$('#mode').value);save();$('section').innerHTML=i<0?'Все варианты этой модели уже в банке. Выбери другой навык или уровень.':cards([i])}
+function repeat(){main.innerHTML='<h1>Повторение</h1><div class="card">'+(db.weak.length?topics.map((t,i)=>{let ids=db.weak.filter(j=>db.bank[j].t===i);return ids.length?'<h2>'+t+' · '+ids.length+'</h2>'+cards(ids):''}).join(''):'Пока ошибок нет. Здесь появятся задачи, которые нужно решить повторно без ошибок. '+btn('К задачам','go(1)','link'))+'</div>'}
+function popup(title,html,cb){dlg.innerHTML='<div class="row"><h2>'+title+'</h2>'+btn('Закрыть','dlg.close()','link')+'</div><form>'+html+'<button class="primary">Сохранить</button></form>';dlg.querySelector('form').onsubmit=e=>{e.preventDefault();if(cb(new FormData(e.target))===false)return;save();dlg.close();go()};dlg.showModal()}
+function field(n,s,type='text',extra=''){return `<label>${s}<input required name="${n}" type="${type}" ${extra}></label>`}
+function add(){popup('Своя задача',sel('m',modes)+sel('l',levels)+sel('t',topics)+field('q','Условие')+field('h','Промежуточный вопрос')+field('u','Ответ на шаг','number')+field('e','Объяснение шага')+field('v','Итоговый ответ','number')+field('f','Разбор решения'),fd=>{let q=fields(fd);db.bank.push({...q,m:+$('#m').value,l:+$('#l').value,t:+$('#t').value,u:+q.u,v:+q.v});filters=['','','','']})}
+function solve(i){idx=i;step=0;wrong=[];render()}
+function start(ids,name){db.test={ids,name,a:[]};save();exam()}
+function exam(){
+if(!db.test){let ids=[],offset=Math.floor(Math.random()*6)
+for(let i=0;i<30;i++){let t=(offset+i)%6,l=Math.floor(i/10),j=fresh(t,l,0);if(j<0)j=db.bank.findIndex((q,k)=>!q.m&&q.t===t&&q.l===l&&!ids.includes(k));ids.push(j)}
+return start(ids,'РФМШ')}
+idx=db.test.ids[db.test.a.length];render(true)}
+function render(test=false){
+let q=db.bank[idx],r=db.test
+main.innerHTML=`<div class="narrow"><div class="row"><h1>${test?'Задача '+(r.a.length+1)+' из '+r.ids.length:'Задача №'+(idx+1)}</h1>${btn(test?'Пауза':'Закрыть','go()')}</div><div class="card">${test?'<progress value="'+r.a.length+'" max="'+r.ids.length+'"></progress>':''}<p class="muted">${meta(q)}</p><p class="question">${esc(q.q)}</p>${!test&&step?'<p class="good">'+esc(q.e)+' Ответ за шаг — '+q.u+'.</p>':''}<form><b>${test?'Итоговый ответ':step?'Шаг 2 из 2 · Итоговый ответ':'Шаг 1 из 2 · '+esc(q.h)}</b><input required type="number" step="1" inputmode="decimal" placeholder="Целое число"><div id="msg"></div><button class="primary">${test?'Записать ответ':'Проверить'}</button></form>${test?btn('Завершить досрочно','early()','link'):btn('Показать решение','finish(null)','link')}</div></div>`
+$('form').onsubmit=e=>{e.preventDefault();let a=+$('input').value;if(!Number.isSafeInteger(a))return alert('Введи целое число.');if(test){r.a.push(a);save();return r.a.length===r.ids.length?record(r):exam()}
+if(a!==(step?q.v:q.u)){wrong.push('Шаг '+(step+1)+' — '+a);$('#msg').className='bad';$('#msg').textContent='Попробуй ещё раз. '+(step?q.f:q.e);return}
+if(!step){step++;render()}else finish(a)}}
+function early(){if(confirm('Все оставшиеся задачи получат 0 баллов. Завершить тест?'))record(db.test)}
+function finish(a){record({ids:[idx],a:[a],name:modes[db.bank[idx].m],wrong})}
+function record(r){
+r.s=r.max=r.count=0;r.d=date()
+r.ids.forEach((i,j)=>{let q=db.bank[i],p=points(q);r.max+=p;db.weak=db.weak.filter(k=>k!==i);if(r.a[j]===q.v&&!(r.wrong&&r.wrong.length)){r.s+=p;r.count++}else db.weak.push(i)})
+if(db.test===r)db.test=null;db.log.unshift(r);save();review(0)}
+function review(i){let r=db.log[i];main.innerHTML=`<div class="narrow"><div class="row"><h1>${r.s} из ${r.max} баллов</h1>${btn('Готово','go()')}</div><p>Зачтено с первой попытки · ${r.count} из ${r.ids.length}. A — 3, B — 5, C — 7 баллов.</p>${r.ids.map((k,j)=>{let q=db.bank[k],ok=r.a[j]===q.v&&!(r.wrong&&r.wrong.length);return `<div class="card"><b class="${ok?'good':'bad'}">${ok?'Верно':'На повторение'} · ${meta(q)}</b><p>${esc(q.q)}</p><p>${(r.wrong||[]).map(esc).join(', ')}<br>Твой ответ — ${r.a[j]==null?'пропуск':r.a[j]} · Верный — ${q.v}</p><p>1. ${esc(q.h)} ${esc(q.e)} Получаем ${q.u}.</p><p>2. ${esc(q.f)} Ответ — ${q.v}.</p>${ok?'':btn('Решить снова','solve('+k+')')}</div>`}).join('')}</div>`;scrollTo(0,0);let active=$('nav .active');if(active)active.parentNode.scrollLeft=active.offsetLeft-30}
+function result(){popup('Результат соревнования',field('name','Соревнование или тест','text','placeholder="FEMO"')+field('d','Дата','date','value="'+date()+'"')+field('s','Баллы','number','min="0"')+field('max','Максимум','number','min="1"')+'<input name="note" placeholder="Место, этап или ошибки">',fd=>{let r=fields(fd);if(+r.s>+r.max){alert('Баллы превышают максимум');return false}historyFilter='';db.log.unshift({...r,s:+r.s,max:+r.max})})}
+function stats(){
+let names=[...new Set(db.log.map(r=>r.name))],rows=db.log.map((r,i)=>({...r,i})).filter(r=>!historyFilter||r.name===historyFilter).sort((a,b)=>b.d.localeCompare(a.d))
+main.innerHTML=`<div class="row wrap"><h1>Прогресс</h1>${btn('+ Добавить результат','result()','primary')}</div><div class="card"><div class="row wrap"><h2>История результатов</h2>${sel('competition',names.map(esc),'Все соревнования',names.indexOf(historyFilter))}</div>${rows.map(r=>`<div class="item"><div class="row wrap"><div><b>${esc(r.name)} · ${r.ids?r.wrong?'Тренировка':'Тест':'Результат'}</b><small>${fmt(r.d)} ${esc(r.note||'')}</small></div><b>${r.s} / ${r.max} · ${Math.round(100*r.s/r.max)}%</b>${r.ids?btn('Разбор','review('+r.i+')','link'):btn('Удалить','removeRow('+r.i+')','link')}</div><progress max="${r.max}" value="${r.s}"></progress></div>`).join('')||'<p>Здесь появятся результаты тренировок, тестов и олимпиад.</p>'}</div><div class="card"><h2>Резервная копия</h2><p>Данные хранятся на этом устройстве. Скачай копию перед сменой устройства.</p>${btn('Поделиться','backup()')+btn('Восстановить','pickFile()')}</div>`
+$('#competition').onchange=e=>{historyFilter=names[e.target.value]||'';stats()}}
+function removeRow(i){if(confirm('Удалить результат?')){db.log.splice(i,1);historyFilter='';save();stats()}}
+function backup(){send('share',JSON.stringify(db))}
+function pickFile(){send('import')}
+go(0)

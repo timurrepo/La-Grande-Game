@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23094" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="VCa-01-abc">
+<device id="retina6_12" orientation="portrait" appearance="light"/>
+<dependencies><deployment identifier="iOS"/><plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23084"/><capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/></dependencies>
+<scenes><scene sceneID="SES-01-abc"><objects><viewController id="VCa-01-abc" sceneMemberID="viewController">
+<view key="view" contentMode="scaleToFill" id="Vie-01-abc"><rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+<autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+<subviews><imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="Logo" translatesAutoresizingMaskIntoConstraints="NO" id="img-00-abc"><rect key="frame" x="148.5" y="378" width="96" height="96"/><constraints><constraint firstAttribute="width" constant="96" id="wid-01-abc"/><constraint firstAttribute="height" constant="96" id="hgt-01-abc"/></constraints></imageView></subviews>
+<color key="backgroundColor" red="0.9686" green="0.9725" blue="0.9882" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+<constraints><constraint firstItem="img-00-abc" firstAttribute="centerX" secondItem="Vie-01-abc" secondAttribute="centerX" id="cen-00-abc"/><constraint firstItem="img-00-abc" firstAttribute="centerY" secondItem="Vie-01-abc" secondAttribute="centerY" id="cen-01-abc"/></constraints></view></viewController><placeholder placeholderIdentifier="IBFirstResponder" id="FRs-00-abc" sceneMemberID="firstResponder"/></objects></scene></scenes><resources><image name="Logo" width="96" height="96"/></resources></document>

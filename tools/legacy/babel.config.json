@@ -1,0 +1,1 @@
+{ "presets": [["@babel/preset-env", { "targets": { "ios": "9" }, "modules": false }]] }

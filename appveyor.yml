@@ -1,0 +1,55 @@
+# MathClub — 32-бит (armv7) + 64-бит (arm64), iOS 9.0+, Xcode 13.4.1
+version: 1.0.{build}
+image: macos-monterey
+
+branches:
+  only:
+    - mathclub-ios9
+
+skip_tags: true
+
+build_script:
+  - sh: |
+      set -euo pipefail
+      # 1. Выбираем Xcode 13.4.1 (последний Xcode, который умеет собирать armv7)
+      XCODE=$(ls -d /Applications/Xcode*13.4.1*.app 2>/dev/null | head -1)
+      if [ -z "$XCODE" ]; then echo "Xcode 13.4.1 не найден:"; ls -d /Applications/Xcode*; exit 1; fi
+      sudo xcode-select -s "$XCODE"
+      xcodebuild -version
+      xcodebuild -showsdks | grep iphoneos
+
+      # 2. Веб-часть -> ES5 + полифилы, чтобы работала в WebKit iOS 9–10
+      bash tools/legacy/prepare_web.sh
+
+      # 3. Сборка без подписи сразу под armv7 и arm64
+      xcodebuild \
+        -project MathClub/MathClub.xcodeproj \
+        -target MathClub \
+        -configuration Release \
+        -sdk iphoneos \
+        ARCHS="armv7 arm64" ONLY_ACTIVE_ARCH=NO \
+        IPHONEOS_DEPLOYMENT_TARGET=9.0 \
+        SYMROOT="$PWD/build" \
+        CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+        build | tee build.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
+      grep -q "BUILD SUCCEEDED" build.log
+
+      # 4. Проверка: в бинарнике должны быть обе архитектуры
+      APP=build/Release-iphoneos/MathClub.app
+      lipo -info "$APP/MathClub"
+      /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP/Info.plist"
+
+      # 5. Упаковка IPA
+      mkdir -p Payload
+      cp -R "$APP" Payload/
+      zip -qry MathClub-armv7-arm64-iOS9.ipa Payload
+      ls -lh MathClub-armv7-arm64-iOS9.ipa
+
+artifacts:
+  - path: MathClub-armv7-arm64-iOS9.ipa
+    name: MathClub-iOS9-32bit
+  - path: build.log
+    name: build-log
+
+test: off
+deploy: off

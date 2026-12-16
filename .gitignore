@@ -1,0 +1,5 @@
+tools/legacy/node_modules/
+tools/legacy/package-lock.json
+build/
+Payload/
+*.ipa
